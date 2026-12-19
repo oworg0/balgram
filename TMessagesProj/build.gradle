@@ -96,7 +96,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = APP_PACKAGE
+        applicationId = "com.balgram.messenger"
         versionCode = Integer.parseInt(APP_VERSION_CODE)
         minSdkVersion 24
         targetSdkVersion 36
@@ -297,7 +297,7 @@ androidComponents {
         def baseVersionCode = android.defaultConfig.versionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("exteraGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
+            output.outputFileName.set("balGram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
             output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
         }
     }
