@@ -30,14 +30,35 @@ data class TgWsProxyStatus(
     fun isActive(): Boolean = state == State.RUNNING || state == State.STARTING
 
     companion object {
-        fun formatBytes(bytes: Long): String {
+        fun formatBytes(bytes: Long, useCommaDecimal: Boolean = false): String {
             if (bytes < 1024L) return "$bytes B"
+            val locale = if (useCommaDecimal) Locale("ru", "RU") else Locale.US
             val kb = bytes / 1024.0
-            if (kb < 1024.0) return String.format(Locale.US, "%.1f KB", kb)
+            if (kb < 1024.0) return String.format(locale, "%.1f KB", kb)
             val mb = kb / 1024.0
-            if (mb < 1024.0) return String.format(Locale.US, "%.1f MB", mb)
+            if (mb < 1024.0) return String.format(locale, "%.1f MB", mb)
             val gb = mb / 1024.0
-            return String.format(Locale.US, "%.2f GB", gb)
+            return String.format(locale, "%.2f GB", gb)
         }
+
+        fun friendlyRouteName(rawRoute: String, russian: Boolean): String {
+            val r = rawRoute.trim().lowercase(Locale.ROOT)
+            return when {
+                r.isEmpty() -> ""
+                r.startsWith("cf_worker") -> "Cloudflare Worker"
+                r.startsWith("cf_proxy") || r.startsWith("cf_ws80") -> "Cloudflare"
+                r.startsWith("wss:") || r == "wss" -> if (russian) "Прямой WSS" else "Direct WSS"
+                r.startsWith("ws80:") || r == "ws80" -> if (russian) "Прямой WS (80)" else "Direct WS (80)"
+                r.startsWith("tcp:") || r == "tcp" -> "TCP"
+                else -> rawRoute
+            }
+        }
+
+        fun networkProfileLabel(profile: String, russian: Boolean): String =
+            if (profile == TgWsProxyConfig.PROFILE_MOBILE) {
+                if (russian) "Мобильная сеть" else "Mobile data"
+            } else {
+                "Wi-Fi"
+            }
     }
 }

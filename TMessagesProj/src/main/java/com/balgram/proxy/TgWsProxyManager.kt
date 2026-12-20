@@ -461,6 +461,32 @@ object TgWsProxyManager {
     }
 
     @JvmStatic
+    fun checkLoopbackConnection(onDone: (Boolean, Long, String) -> Unit) {
+        val st = status
+        val cfg = getConfig()
+        val host = st.boundIp.ifEmpty { cfg.clientConnectIp() }
+        val port = if (st.boundPort > 0) st.boundPort else cfg.port
+        val endpoint = "$host:$port"
+        worker.execute {
+            val t0 = System.currentTimeMillis()
+            val ok = try {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress(host, port), 1500)
+                    true
+                }
+            } catch (t: Throwable) {
+                appendLog("Probe failed $endpoint: ${t.message}")
+                false
+            }
+            val elapsed = (System.currentTimeMillis() - t0).coerceAtLeast(1L)
+            if (ok) {
+                appendLog("Probe OK $endpoint (${elapsed}ms)")
+            }
+            mainHandler.post { onDone(ok, elapsed, endpoint) }
+        }
+    }
+
+    @JvmStatic
     fun getShortStatus(): String {
         val st = status
         return when (st.state) {
