@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="BalgramPreferences">Настройки balGram</string>
+    <string name="BalgramBypass">Обход блокировок</string>
+    <string name="TgWsProxy">TgWsProxy</string>
+    <string name="TgWsProxyEnable">Включить обход блокировок</string>
+    <string name="TgWsProxyStatus">Статус</string>
+    <string name="TgWsProxyReconnect">Переподключиться</string>
+    <string name="TgWsProxyReconnecting">Переподключение TgWsProxy…</string>
+    <string name="TgWsProxyInfo">Встроенный локальный MTProto-прокси поверх WebSocket. Работает внутри balGram и не изменяет ваш список прокси.</string>
+    <string name="TgWsProxyStateStopped">Выкл</string>
+    <string name="TgWsProxyStateStarting">Запуск…</string>
+    <string name="TgWsProxyStateRunning">Работает</string>
+    <string name="TgWsProxyStatePaused">Пауза</string>
+    <string name="TgWsProxyStateError">Ошибка</string>
+    <string name="TgWsProxyStateUnavailable">Недоступно</string>
+    <string name="TgWsProxyRouteMode">Маршрут</string>
+    <string name="TgWsProxyRouteAuto">Авто</string>
+    <string name="TgWsProxyRouteCloudflare">Cloudflare</string>
+    <string name="TgWsProxyRouteDirect">Прямой WSS</string>
+    <string name="TgWsProxyCustomCf">Свой домен / Worker Cloudflare</string>
+    <string name="TgWsProxyCustomCfDefault">По умолчанию (Flowseal)</string>
+    <string name="TgWsProxyCustomCfHint">Домены через запятую (example.com) или URL Worker (https://….workers.dev). Оставьте пустым для списка Flowseal.</string>
+    <string name="TgWsProxySave">Сохранить</string>
+    <string name="TgWsProxyCancel">Отмена</string>
+    <string name="TgWsProxyUpdateDomains">Обновить список доменов</string>
+    <string name="TgWsProxyUpdatingDomains">Обновление списка доменов…</string>
+    <string name="TgWsProxyDomainsUpdated">Список доменов обновлён</string>
+    <string name="TgWsProxyDomainsUpdateFailed">Не удалось обновить список доменов</string>
+    <string name="TgWsProxyDomainsCount">В кэше</string>
+    <string name="TgWsProxyTelegramProxySettings">Настройки прокси Telegram</string>
+    <string name="TgWsProxyLogs">Журнал диагностики</string>
+    <string name="TgWsProxyLogsEmpty">Записей пока нет.</string>
+    <string name="TgWsProxyCopyLog">Скопировать лог</string>
+    <string name="TgWsProxyLogCopied">Лог скопирован в буфер обмена</string>
+    <string name="TgWsProxyClearLog">Очистить лог</string>
+    <string name="TgWsProxyLogCleared">Журнал очищен</string>
+    <string name="TgWsProxyFooter">На основе TgWsProxy Android 1.11.10 от Regstar2 (GPLv3). При обновлении список доменов загружается из репозитория Flowseal на GitHub. Обычный прокси Telegram имеет приоритет.</string>
+</resources>

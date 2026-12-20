@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="BalgramPreferences">balGram Settings</string>
+    <string name="BalgramBypass">Censorship bypass</string>
+    <string name="TgWsProxy">TgWsProxy</string>
+    <string name="TgWsProxyEnable">Enable censorship bypass</string>
+    <string name="TgWsProxyStatus">Status</string>
+    <string name="TgWsProxyReconnect">Reconnect</string>
+    <string name="TgWsProxyReconnecting">Reconnecting TgWsProxy…</string>
+    <string name="TgWsProxyInfo">Built-in local MTProto-to-WebSocket proxy inside balGram. Your saved proxy list stays unchanged.</string>
+    <string name="TgWsProxyStateStopped">Off</string>
+    <string name="TgWsProxyStateStarting">Starting…</string>
+    <string name="TgWsProxyStateRunning">Running</string>
+    <string name="TgWsProxyStatePaused">Paused</string>
+    <string name="TgWsProxyStateError">Error</string>
+    <string name="TgWsProxyStateUnavailable">Unavailable</string>
+    <string name="TgWsProxyRouteMode">Route mode</string>
+    <string name="TgWsProxyRouteAuto">Auto</string>
+    <string name="TgWsProxyRouteCloudflare">Cloudflare</string>
+    <string name="TgWsProxyRouteDirect">Direct WSS</string>
+    <string name="TgWsProxyCustomCf">Custom Cloudflare domain / Worker</string>
+    <string name="TgWsProxyCustomCfDefault">Default (Flowseal)</string>
+    <string name="TgWsProxyCustomCfHint">Comma-separated domains (example.com) or Worker URL (https://….workers.dev). Leave blank to use the Flowseal list.</string>
+    <string name="TgWsProxySave">Save</string>
+    <string name="TgWsProxyCancel">Cancel</string>
+    <string name="TgWsProxyUpdateDomains">Update domain list</string>
+    <string name="TgWsProxyUpdatingDomains">Updating domain list…</string>
+    <string name="TgWsProxyDomainsUpdated">Domain list updated</string>
+    <string name="TgWsProxyDomainsUpdateFailed">Failed to update domain list</string>
+    <string name="TgWsProxyDomainsCount">Cached</string>
+    <string name="TgWsProxyTelegramProxySettings">Telegram proxy settings</string>
+    <string name="TgWsProxyLogs">Diagnostics log</string>
+    <string name="TgWsProxyLogsEmpty">No log entries yet.</string>
+    <string name="TgWsProxyCopyLog">Copy log</string>
+    <string name="TgWsProxyLogCopied">Log copied to clipboard</string>
+    <string name="TgWsProxyClearLog">Clear log</string>
+    <string name="TgWsProxyLogCleared">Log cleared</string>
+    <string name="TgWsProxyFooter">Based on TgWsProxy Android 1.11.10 by Regstar2 (GPLv3). When updating, the domain list is fetched from the Flowseal repository on GitHub. Standard Telegram proxy takes priority.</string>
+</resources>

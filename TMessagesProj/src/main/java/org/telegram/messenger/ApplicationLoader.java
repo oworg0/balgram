@@ -36,6 +36,7 @@ import androidx.annotation.NonNull;
 import androidx.work.Configuration.Builder;
 import androidx.work.Configuration.Provider;
 
+import com.balgram.proxy.TgWsProxyManager;
 import com.exteragram.messenger.appicons.AppIconController;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.ProxyDisableCondition;
@@ -420,6 +421,7 @@ public class ApplicationLoader extends Application implements Provider {
         AppIconController.fixLauncherIconIfNeeded();
         ProxyRotationController.init();
         ProxyPingController.init();
+        TgWsProxyManager.init();
 
         // extera debug
         HeapMonitor.init();
@@ -584,6 +586,9 @@ public class ApplicationLoader extends Application implements Provider {
 
     public static void checkProxyForNetworkState() {
         if (applicationContext == null) {
+            return;
+        }
+        if (TgWsProxyManager.onNetworkStateChanged()) {
             return;
         }
         try {

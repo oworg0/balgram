@@ -52,6 +52,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.StatsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import com.balgram.proxy.TgWsProxyManager;
 import org.telegram.utils.proxy.WebProxyConnectionTester;
 import org.telegram.utils.proxy.WebProxyTransport;
 import org.telegram.utils.proxy.ProxySettings;
@@ -749,15 +750,17 @@ public class ConnectionsManager extends BaseController {
 
     public void init(int version, int layer, int apiId, String deviceModel, String systemVersion, String appVersion, String langCode, String systemLangCode, String configPath, String logPath, String regId, String cFingerprint, int timezoneOffset, long userId, boolean userPremium, boolean enablePushConnection) {
         final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
-        final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
-        if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
-            if (proxySettings.getType() == ProxySettings.Type.WEB) {
-                int localPort = WebProxyTransport.start(proxySettings.getAddress(), proxySettings.getSecret());
-                native_setProxySettings(currentAccount, "127.0.0.1", localPort != 0 ? localPort : 9, "", "",
-                        proxySettings.getSecret());
-            } else {
-                native_setProxySettings(currentAccount, proxySettings.getAddress(), proxySettings.getPort(),
-                        proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
+        if (!TgWsProxyManager.applyIfActive(currentAccount)) {
+            final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
+            if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
+                if (proxySettings.getType() == ProxySettings.Type.WEB) {
+                    int localPort = WebProxyTransport.start(proxySettings.getAddress(), proxySettings.getSecret());
+                    native_setProxySettings(currentAccount, "127.0.0.1", localPort != 0 ? localPort : 9, "", "",
+                            proxySettings.getSecret());
+                } else {
+                    native_setProxySettings(currentAccount, proxySettings.getAddress(), proxySettings.getPort(),
+                            proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
+                }
             }
         }
         String installer = "";
@@ -1064,6 +1067,9 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void setProxySettings(boolean enabled, ProxySettings settings) {
+        if (TgWsProxyManager.onProxySettingsChanged(enabled, settings)) {
+            return;
+        }
         String address = "";
         int port = 0;
         String username = "";

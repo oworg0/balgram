@@ -853,6 +853,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        items.add(SettingCell.Factory.of(-2, 0xFF2B6CB0, 0xFF1E4E8C, R.drawable.outline_shield_check, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
 
         items.add(UItem.asShadow(null));
 
@@ -993,6 +994,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case -1:
                 presentSettingFragment(new MainPreferencesActivity());
+                break;
+            case -2:
+                presentSettingFragment(new com.balgram.preferences.BalgramPreferencesActivity());
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
