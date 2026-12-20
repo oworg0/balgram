@@ -18,10 +18,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.os.Build;
 
+import com.balgram.utils.BalgramStrings;
 import com.exteragram.messenger.utils.AppUtils;
 
 import org.telegram.messenger.BuildVars;
-import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 
 public final class AppIcon {
@@ -114,12 +114,12 @@ public final class AppIcon {
     }
 
     public CharSequence getTitle() {
-        return titleRes != 0 ? LocaleController.getString(titleRes) : title;
+        return titleRes != 0 ? BalgramStrings.get(titleRes) : title;
     }
 
     public CharSequence getDescription() {
         if (descriptionRes != 0) {
-            return LocaleController.getString(descriptionRes);
+            return BalgramStrings.get(descriptionRes);
         }
         return description;
     }

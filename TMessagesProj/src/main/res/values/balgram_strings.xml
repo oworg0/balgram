@@ -100,4 +100,15 @@
     <string name="BalgramResetSettings">Reset balGram settings</string>
     <string name="BalgramResetSettingsConfirm">Reset all balGram settings (including TgWsProxy configuration) to defaults?</string>
     <string name="BalgramResetSettingsDone">balGram settings have been reset</string>
+    <string name="BalgramAppIconDefault">Default</string>
+    <string name="BalgramAppIconWinter">Winter</string>
+    <string name="BalgramAppIconAmongUs">Among Us</string>
+    <string name="BalgramAppIconRdr2">RDR2</string>
+    <string name="BalgramAppIconGta6">GTA 6</string>
+    <string name="BalgramAppIconNasa">NASA</string>
+    <string name="BalgramAppIconGoogle">Google</string>
+    <string name="BalgramAppIconGoogle26">Google \'26</string>
+    <string name="BalgramAppIconCyberpunk">Cyberpunk</string>
+    <string name="BalgramAppIconSunset">Sunset</string>
+    <string name="BalgramAppIconAmethyst">Amethyst</string>
 </resources>

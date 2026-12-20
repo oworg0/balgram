@@ -153,6 +153,17 @@ object BalgramStrings {
         R.string.BalgramResetSettings to "Сбросить настройки balGram",
         R.string.BalgramResetSettingsConfirm to "Сбросить все настройки balGram (включая параметры TgWsProxy) к значениям по умолчанию?",
         R.string.BalgramResetSettingsDone to "Настройки balGram сброшены",
+        R.string.BalgramAppIconDefault to "Базовая",
+        R.string.BalgramAppIconWinter to "Зимняя",
+        R.string.BalgramAppIconAmongUs to "Among Us",
+        R.string.BalgramAppIconRdr2 to "RDR2",
+        R.string.BalgramAppIconGta6 to "GTA 6",
+        R.string.BalgramAppIconNasa to "NASA",
+        R.string.BalgramAppIconGoogle to "Google",
+        R.string.BalgramAppIconGoogle26 to "Google '26",
+        R.string.BalgramAppIconCyberpunk to "Киберпанк",
+        R.string.BalgramAppIconSunset to "Закат",
+        R.string.BalgramAppIconAmethyst to "Аметист",
     )
 
     private val EN: Map<Int, String> = mapOf(
@@ -256,5 +267,16 @@ object BalgramStrings {
         R.string.BalgramResetSettings to "Reset balGram settings",
         R.string.BalgramResetSettingsConfirm to "Reset all balGram settings (including TgWsProxy configuration) to defaults?",
         R.string.BalgramResetSettingsDone to "balGram settings have been reset",
+        R.string.BalgramAppIconDefault to "Default",
+        R.string.BalgramAppIconWinter to "Winter",
+        R.string.BalgramAppIconAmongUs to "Among Us",
+        R.string.BalgramAppIconRdr2 to "RDR2",
+        R.string.BalgramAppIconGta6 to "GTA 6",
+        R.string.BalgramAppIconNasa to "NASA",
+        R.string.BalgramAppIconGoogle to "Google",
+        R.string.BalgramAppIconGoogle26 to "Google '26",
+        R.string.BalgramAppIconCyberpunk to "Cyberpunk",
+        R.string.BalgramAppIconSunset to "Sunset",
+        R.string.BalgramAppIconAmethyst to "Amethyst",
     )
 }
