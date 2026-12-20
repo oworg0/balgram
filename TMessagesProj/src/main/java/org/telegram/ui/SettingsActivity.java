@@ -853,7 +853,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(-1, 0xFF2B6CB0, 0xFF1E4E8C, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
+        items.add(SettingCell.Factory.of(-1, 0xFF10B981, 0xFF059669, R.drawable.balgram_logo, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
 
         items.add(UItem.asShadow(null));
 

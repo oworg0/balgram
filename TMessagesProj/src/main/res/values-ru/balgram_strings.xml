@@ -84,6 +84,7 @@
     <string name="BalgramBypassEnabled">Включён</string>
     <string name="BalgramBypassDisabled">Выключен</string>
     <string name="BalgramPluginsSub">Управление Python-плагинами</string>
+    <string name="BalgramExteraTitle">exteraGram</string>
     <string name="BalgramExteraSub">Другое и системные параметры</string>
     <string name="BalgramInfoSub">О приложении и версии</string>
     <string name="BalgramInfoTitle">О balGram</string>
@@ -93,10 +94,17 @@
     <string name="BalgramInfoBaseValue">exteraGram (full)</string>
     <string name="BalgramInfoDescription">balGram — форк exteraGram со встроенным обходом блокировок TgWsProxy и дополнительными функциями приватности.</string>
     <string name="BalgramInfoLinksSection">Обновления и ссылки</string>
+    <string name="BalgramInfoChannel">Канал</string>
+    <string name="BalgramInfoChannelSub">\@balgramoff</string>
     <string name="BalgramInfoCheckUpdates">Обновления</string>
-    <string name="BalgramInfoCheckUpdatesSub">Раздел в разработке</string>
+    <string name="BalgramInfoCheckUpdatesSub">\@balgramci</string>
     <string name="BalgramInfoSource">Исходный код и ссылки</string>
     <string name="BalgramInfoSourceSub">Ссылки появятся позже</string>
+    <string name="BalgramInfoSupportSection">Поддержка</string>
+    <string name="BalgramSupportCrypto">Криптовалюта</string>
+    <string name="BalgramSupportCryptoSub">GRAM, BTC, TRON, SOL</string>
+    <string name="BalgramSupportSbp">СБП (Ozon Чаевые)</string>
+    <string name="BalgramAddressCopied">Адрес скопирован</string>
     <string name="BalgramResetSettings">Сбросить настройки balGram</string>
     <string name="BalgramResetSettingsConfirm">Сбросить все настройки balGram (включая параметры TgWsProxy) к значениям по умолчанию?</string>
     <string name="BalgramResetSettingsDone">Настройки balGram сброшены</string>

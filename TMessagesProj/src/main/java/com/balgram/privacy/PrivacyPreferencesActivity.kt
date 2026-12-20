@@ -90,6 +90,7 @@ class PrivacyPreferencesActivity :
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramGhostShortTitle)))
         items.add(
             BalgramMenuCardCell.Factory.of(
                 Item.GHOST_MODE.id,

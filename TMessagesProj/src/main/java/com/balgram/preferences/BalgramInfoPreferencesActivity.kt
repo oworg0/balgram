@@ -2,29 +2,60 @@ package com.balgram.preferences
 
 import android.content.Context
 import android.content.DialogInterface
+import android.content.Intent
+import android.net.Uri
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.balgram.proxy.TgWsProxyConfig
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
+import org.telegram.messenger.browser.Browser
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
 class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
 
+    companion object {
+        private const val CHANNEL_USERNAME = "balgramoff"
+        private const val CHANNEL_URL = "https://t.me/balgramoff"
+        private const val UPDATES_USERNAME = "balgramci"
+        private const val UPDATES_URL = "https://t.me/balgramci"
+        private const val SBP_DONATE_URL =
+            "https://finance.ozon.ru/apps/sbp/ozonbankpay/01a1decb-e10d-7ff1-a982-a8d43c74abfb"
+
+        private data class CryptoAddress(val label: String, val address: String)
+
+        private val CRYPTO_ADDRESSES = listOf(
+            CryptoAddress("GRAM (TON)", "UQCmWMvayELmhnCO1JsdLnVK_u-DgymO7Z98abTT8tohG-2v"),
+            CryptoAddress("BTC (Bitcoin)", "bc1qz0klxewxlefx9jzdpyqrcdn4m6dqj08qqu6qvk"),
+            CryptoAddress("TRON (TRC-20)", "TX8ozhhvfam9Fa77hPaS7iq3QWskRkLXL6"),
+            CryptoAddress("SOL (Solana)", "AyWVcB5RTyrYPA5dV3EPki5fVdZdNLaZXAUxDfpb9ubG"),
+        )
+    }
+
     enum class Item {
         HEADER,
         VERSION,
         BASE,
+        CHANNEL,
         UPDATES,
         SOURCE,
+        CRYPTO,
+        SBP,
         RESET;
 
         val id: Int = ordinal + 1
@@ -56,7 +87,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
             uButton(
                 Item.BASE,
                 BalgramStrings.get(R.string.BalgramInfoBase),
-                icon = R.drawable.msg_fave,
+                icon = R.drawable.extera_outline,
                 value = BalgramStrings.get(R.string.BalgramInfoBaseValue),
                 searchable = false,
             )
@@ -64,6 +95,15 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramInfoDescription)))
 
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramInfoLinksSection)))
+        items.add(
+            uButton(
+                Item.CHANNEL,
+                BalgramStrings.get(R.string.BalgramInfoChannel),
+                icon = R.drawable.msg_channel,
+                value = BalgramStrings.get(R.string.BalgramInfoChannelSub),
+                searchable = false,
+            )
+        )
         items.add(
             uButton(
                 Item.UPDATES,
@@ -84,6 +124,26 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         )
         items.add(UItem.asShadow(null))
 
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramInfoSupportSection)))
+        items.add(
+            uButton(
+                Item.CRYPTO,
+                BalgramStrings.get(R.string.BalgramSupportCrypto),
+                icon = R.drawable.msg_payment_address,
+                value = BalgramStrings.get(R.string.BalgramSupportCryptoSub),
+                searchable = false,
+            )
+        )
+        items.add(
+            uButton(
+                Item.SBP,
+                BalgramStrings.get(R.string.BalgramSupportSbp),
+                icon = R.drawable.msg_payment_card,
+                searchable = false,
+            )
+        )
+        items.add(UItem.asShadow(null))
+
         items.add(
             uButton(
                 Item.RESET,
@@ -98,14 +158,94 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
-            Item.RESET.id -> handleResetClick()
-            Item.UPDATES.id, Item.SOURCE.id -> {
+            Item.CHANNEL.id -> openTelegramChannel(CHANNEL_USERNAME, CHANNEL_URL)
+            Item.UPDATES.id -> openTelegramChannel(UPDATES_USERNAME, UPDATES_URL)
+            Item.SOURCE.id -> {
                 BulletinFactory.of(this).createSimpleBulletin(
                     R.raw.info,
-                    BalgramStrings.get(R.string.BalgramInfoCheckUpdatesSub),
+                    BalgramStrings.get(R.string.BalgramInfoSourceSub),
                 ).show()
             }
+            Item.CRYPTO.id -> showCryptoDialog()
+            Item.SBP.id -> openSbpDonate()
+            Item.RESET.id -> handleResetClick()
         }
+    }
+
+    private fun openTelegramChannel(username: String, fallbackUrl: String) {
+        try {
+            messagesController.openByUserName(username, this, 1)
+        } catch (_: Throwable) {
+            parentActivity?.let { Browser.openUrl(it, fallbackUrl) }
+        }
+    }
+
+    private fun openSbpDonate() {
+        val activity = parentActivity ?: return
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(SBP_DONATE_URL))
+            activity.startActivity(intent)
+        } catch (_: Throwable) {
+            Browser.openUrl(activity, SBP_DONATE_URL)
+        }
+    }
+
+    private fun showCryptoDialog() {
+        val activity = parentActivity ?: return
+        val listLayout = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4f), 0, dp(4f))
+        }
+        val scrollView = ScrollView(activity).apply {
+            addView(listLayout)
+        }
+
+        val dialog = AlertDialog.Builder(activity, resourceProvider).apply {
+            setTitle(BalgramStrings.get(R.string.BalgramSupportCrypto))
+            setView(scrollView)
+            setNegativeButton(getString(R.string.Cancel), null)
+        }.create()
+
+        CRYPTO_ADDRESSES.forEachIndexed { index, entry ->
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(24f), dp(10f), dp(24f), dp(10f))
+                background = Theme.getSelectorDrawable(false)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    dialog.dismiss()
+                    if (AndroidUtilities.addToClipboard(entry.address)) {
+                        BulletinFactory.of(this@BalgramInfoPreferencesActivity)
+                            .createCopyBulletin(BalgramStrings.get(R.string.BalgramAddressCopied))
+                            .show()
+                    }
+                }
+            }
+            val titleView = TextView(activity).apply {
+                text = entry.label
+                typeface = AndroidUtilities.bold()
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
+                setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider))
+            }
+            val addressView = TextView(activity).apply {
+                text = entry.address
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
+                setTextColor(Theme.getColor(Theme.key_dialogTextGray3, resourceProvider))
+                gravity = Gravity.START
+            }
+            row.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+            row.addView(addressView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 2f, 0f, 0f))
+            listLayout.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+            if (index < CRYPTO_ADDRESSES.lastIndex) {
+                val divider = View(activity).apply {
+                    setBackgroundColor(Theme.getColor(Theme.key_divider, resourceProvider))
+                }
+                listLayout.addView(divider, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 1, 24f, 0f, 24f, 0f))
+            }
+        }
+
+        showDialog(dialog)
     }
 
     private fun handleResetClick() {

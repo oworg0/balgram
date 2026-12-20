@@ -144,16 +144,16 @@ class BalgramPreferencesActivity :
         items.add(
             BalgramMenuCardCell.Factory.of(
                 Item.EXTERA.id,
-                R.drawable.msg_fave,
+                R.drawable.extera_outline,
                 0xFF5CA8F2.toInt(),
-                getString(R.string.exteraAppName),
+                BalgramStrings.get(R.string.BalgramExteraTitle),
                 BalgramStrings.get(R.string.BalgramExteraSub),
             )
         )
         items.add(
             BalgramMenuCardCell.Factory.of(
                 Item.BALGRAM_INFO.id,
-                R.drawable.msg_info,
+                R.drawable.balgram_logo,
                 0xFF48C78E.toInt(),
                 BalgramStrings.get(R.string.BalgramAppName),
                 BalgramStrings.get(R.string.BalgramInfoSub),

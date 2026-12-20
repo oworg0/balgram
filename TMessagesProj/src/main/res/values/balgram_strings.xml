@@ -84,6 +84,7 @@
     <string name="BalgramBypassEnabled">Enabled</string>
     <string name="BalgramBypassDisabled">Disabled</string>
     <string name="BalgramPluginsSub">Manage Python plugins</string>
+    <string name="BalgramExteraTitle">exteraGram</string>
     <string name="BalgramExteraSub">Other and system settings</string>
     <string name="BalgramInfoSub">About app and version</string>
     <string name="BalgramInfoTitle">About balGram</string>
@@ -93,10 +94,17 @@
     <string name="BalgramInfoBaseValue">exteraGram (full)</string>
     <string name="BalgramInfoDescription">balGram is a custom fork of exteraGram with built-in TgWsProxy censorship bypass and upcoming privacy enhancements.</string>
     <string name="BalgramInfoLinksSection">Updates and links</string>
+    <string name="BalgramInfoChannel">Channel</string>
+    <string name="BalgramInfoChannelSub">\@balgramoff</string>
     <string name="BalgramInfoCheckUpdates">Updates</string>
-    <string name="BalgramInfoCheckUpdatesSub">Coming soon</string>
+    <string name="BalgramInfoCheckUpdatesSub">\@balgramci</string>
     <string name="BalgramInfoSource">Source code &amp; links</string>
     <string name="BalgramInfoSourceSub">Links will be added later</string>
+    <string name="BalgramInfoSupportSection">Support</string>
+    <string name="BalgramSupportCrypto">Cryptocurrency</string>
+    <string name="BalgramSupportCryptoSub">GRAM, BTC, TRON, SOL</string>
+    <string name="BalgramSupportSbp">SBP (Ozon Tips)</string>
+    <string name="BalgramAddressCopied">Address copied</string>
     <string name="BalgramResetSettings">Reset balGram settings</string>
     <string name="BalgramResetSettingsConfirm">Reset all balGram settings (including TgWsProxy configuration) to defaults?</string>
     <string name="BalgramResetSettingsDone">balGram settings have been reset</string>
