@@ -2,6 +2,7 @@ package com.balgram.preferences
 
 import android.content.Context
 import android.view.View
+import com.balgram.privacy.PrivacyPreferencesActivity
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.proxy.TgWsProxyPreferencesActivity
 import com.balgram.proxy.TgWsProxyStatus
@@ -31,6 +32,7 @@ class BalgramPreferencesActivity :
         APPEARANCE,
         CHATS,
         BYPASS,
+        PRIVACY,
         PLUGINS,
         EXTERA,
         BALGRAM_INFO;
@@ -116,6 +118,15 @@ class BalgramPreferencesActivity :
                 buildBypassSubtitle(),
             )
         )
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.PRIVACY.id,
+                R.drawable.settings_privacy,
+                0xFF43C59E.toInt(),
+                BalgramStrings.get(R.string.BalgramPrivacy),
+                BalgramStrings.get(R.string.BalgramPrivacySub),
+            )
+        )
         if (PluginsController.isPluginEngineSupported()) {
             items.add(
                 BalgramMenuCardCell.Factory.of(
@@ -157,6 +168,7 @@ class BalgramPreferencesActivity :
             Item.APPEARANCE.id -> presentFragment(AppearancePreferencesActivity())
             Item.CHATS.id -> presentFragment(ChatsPreferencesActivity())
             Item.BYPASS.id -> presentFragment(TgWsProxyPreferencesActivity())
+            Item.PRIVACY.id -> presentFragment(PrivacyPreferencesActivity())
             Item.PLUGINS.id -> presentFragment(PluginsActivity())
             Item.EXTERA.id -> presentFragment(OtherPreferencesActivity())
             Item.BALGRAM_INFO.id -> presentFragment(BalgramInfoPreferencesActivity())

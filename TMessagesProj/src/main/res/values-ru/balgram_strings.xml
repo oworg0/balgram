@@ -100,4 +100,27 @@
     <string name="BalgramResetSettings">Сбросить настройки balGram</string>
     <string name="BalgramResetSettingsConfirm">Сбросить все настройки balGram (включая параметры TgWsProxy) к значениям по умолчанию?</string>
     <string name="BalgramResetSettingsDone">Настройки balGram сброшены</string>
+    <string name="BalgramPrivacy">Приватность</string>
+    <string name="BalgramPrivacySub">Режим призрака и защита</string>
+    <string name="BalgramGhostSettingsHeader">Настройки призрака</string>
+    <string name="BalgramGhostMode">Режим призрака</string>
+    <string name="BalgramGhostBlockReadMessages">Не отправлять статус прочтения сообщений</string>
+    <string name="BalgramGhostBlockReadStories">Не отправлять статус прочтения историй</string>
+    <string name="BalgramGhostHideOnline">Не отправлять статус «В сети»</string>
+    <string name="BalgramGhostBlockTyping">Не отправлять статус набора текста / записи</string>
+    <string name="BalgramGhostAutoOffline">Автоматически переходить в офлайн</string>
+    <string name="BalgramGhostAskBeforeStory">Спрашивать перед открытием истории</string>
+    <string name="BalgramGhostAskBeforeStorySub">Предлагает посмотреть её в режиме призрака, обычно или не открывать.</string>
+    <string name="BalgramGhostMarkReadAfterInteraction">Отмечать прочитанным после взаимодействия</string>
+    <string name="BalgramGhostMarkReadAfterInteractionInfo">Помечает чат прочитанным после отправки, реакции или голоса в опросе.</string>
+    <string name="BalgramGhostSendWithoutSound">Отправлять без звука</string>
+    <string name="BalgramGhostSendScheduled">Отправлять отложкой</string>
+    <string name="BalgramGhostSendScheduledInfo">Пока онлайн скрыт, сообщения уходят как отложенные через 12 секунд, и вы не появляетесь в сети.</string>
+    <string name="BalgramGhostInterfaceHeader">Интерфейс</string>
+    <string name="BalgramGhostShortcuts">Ярлыки</string>
+    <string name="BalgramGhostIndicator">Индикатор режима призрака</string>
+    <string name="BalgramGhostStoryPromptTitle">Открыть историю?</string>
+    <string name="BalgramGhostStoryPromptGhost">Посмотреть в режиме призрака</string>
+    <string name="BalgramGhostStoryPromptNormal">Посмотреть обычно</string>
+    <string name="BalgramGhostStoryPromptCancel">Не открывать</string>
 </resources>

@@ -391,6 +391,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             doOnAnimationReadyRunnables.clear();
             return;
         }
+        if (com.balgram.privacy.GhostModeController.handleStoryOpen(account, context, storyItem, peerIds, position, userStories, storiesList != null ? storiesList.dialogId : 0L, () -> open(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed), doOnAnimationReadyRunnables::clear)) {
+            return;
+        }
         setSpeed(1f);
         ATTACH_TO_FRAGMENT = !AndroidUtilities.isTablet() && !fromBottomSheet;
         USE_SURFACE_VIEW = SharedConfig.useSurfaceInStories && ATTACH_TO_FRAGMENT;
@@ -2562,6 +2565,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         }
         AndroidUtilities.hideKeyboard(windowView);
         isClosed = true;
+        com.balgram.privacy.GhostModeController.onStoryViewerClosed();
         fullyVisible = false;
         progressToOpen = 0;
         progressToDismiss = 0;
@@ -2756,6 +2760,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     public void close(boolean backAnimation) {
         AndroidUtilities.hideKeyboard(windowView);
         isClosed = true;
+        com.balgram.privacy.GhostModeController.onStoryViewerClosed();
         invalidateOutRect = true;
         updatePlayingMode();
         requestAudioFocus(false);

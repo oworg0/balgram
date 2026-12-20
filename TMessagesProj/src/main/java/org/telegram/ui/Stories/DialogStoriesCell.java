@@ -937,6 +937,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             emojiStatusView.setTranslationX(emojiStatusAnchor.getTranslationX() + emojiStatusAnchor.getDrawable().getCurrentWidth() * titleScale - dp(2));
             emojiStatusView.setTranslationY(titleBaseY + (emojiStatusAnchor.getMeasuredHeight() - emojiStatusView.getMeasuredHeight()) / 2f);
             emojiStatusView.setAlpha(progress * getEmojiStatusAlpha());
+            com.balgram.privacy.GhostModeUiHelper.layoutStoriesTitleIndicator(this, emojiStatusView, emojiStatusAnchor, titleScale, titleBaseY, progress);
 
             subtitleOverlayContainer.setTranslationX(titleView.getTranslationX());
             subtitleOverlayContainer.setTranslationY(bottomY - barOffset + dp(20 + FAKE_TOP_PADDING + 4.333f + 8));

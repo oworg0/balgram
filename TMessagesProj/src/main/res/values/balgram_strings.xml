@@ -111,4 +111,27 @@
     <string name="BalgramAppIconCyberpunk">Cyberpunk</string>
     <string name="BalgramAppIconSunset">Sunset</string>
     <string name="BalgramAppIconAmethyst">Amethyst</string>
+    <string name="BalgramPrivacy">Privacy</string>
+    <string name="BalgramPrivacySub">Ghost mode and protection</string>
+    <string name="BalgramGhostSettingsHeader">Ghost settings</string>
+    <string name="BalgramGhostMode">Ghost mode</string>
+    <string name="BalgramGhostBlockReadMessages">Don\'t send read status for messages</string>
+    <string name="BalgramGhostBlockReadStories">Don\'t send read status for stories</string>
+    <string name="BalgramGhostHideOnline">Don\'t send online status</string>
+    <string name="BalgramGhostBlockTyping">Don\'t send typing or recording status</string>
+    <string name="BalgramGhostAutoOffline">Automatically go offline</string>
+    <string name="BalgramGhostAskBeforeStory">Ask before opening a story</string>
+    <string name="BalgramGhostAskBeforeStorySub">Offers to view it in ghost mode, normally, or cancel.</string>
+    <string name="BalgramGhostMarkReadAfterInteraction">Mark read after interaction</string>
+    <string name="BalgramGhostMarkReadAfterInteractionInfo">Marks a chat as read after sending a message, reaction, or poll vote.</string>
+    <string name="BalgramGhostSendWithoutSound">Send without sound</string>
+    <string name="BalgramGhostSendScheduled">Send as scheduled</string>
+    <string name="BalgramGhostSendScheduledInfo">While online status is hidden, messages are scheduled 12 seconds ahead so you stay offline.</string>
+    <string name="BalgramGhostInterfaceHeader">Interface</string>
+    <string name="BalgramGhostShortcuts">Shortcuts</string>
+    <string name="BalgramGhostIndicator">Ghost mode indicator</string>
+    <string name="BalgramGhostStoryPromptTitle">Open story?</string>
+    <string name="BalgramGhostStoryPromptGhost">View in ghost mode</string>
+    <string name="BalgramGhostStoryPromptNormal">View normally</string>
+    <string name="BalgramGhostStoryPromptCancel">Don\'t open</string>
 </resources>

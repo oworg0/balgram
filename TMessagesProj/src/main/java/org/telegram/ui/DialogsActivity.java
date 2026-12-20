@@ -3180,6 +3180,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             SimpleTextView textView = actionBar.getTitleTextView();
             ((SelectAnimatedEmojiDialog) selectAnimatedEmojiDialog.getContentView()).setScrimDrawable(textView != null && textView.getRightDrawable() == statusDrawable ? statusDrawable : null, textView);
         }
+        if (initialDialogsType == 0 && !onlySelect && folderId == 0 && communityId == 0) com.balgram.privacy.GhostModeUiHelper.updateHeaderIndicator(actionBar, dialogStoriesCell, resourceProvider);
     }
 
     @Override
@@ -3508,6 +3509,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             @Override
             public void onSearchExpand() {
                 searching = true;
+                com.balgram.privacy.GhostModeUiHelper.setSearchExpanded(fragmentSearchField, true);
                 if (switchItem != null) {
                     switchItem.setVisibility(View.GONE);
                 }
@@ -3571,6 +3573,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
 
                 searching = false;
+                com.balgram.privacy.GhostModeUiHelper.setSearchExpanded(fragmentSearchField, false);
                 searchWas = false;
                 if (viewPages[0] != null) {
                     viewPages[0].listView.setEmptyView(folderId == 0 ? viewPages[0].progressView : null);
@@ -5800,6 +5803,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         updateFilterTabs(true, false);
         rightSlidingDialogContainer.setOpenProgress(0f);
         contentView.addView(dialogStoriesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogStoriesCell.HEIGHT_IN_DP));
+        if (initialDialogsType == 0 && !onlySelect && folderId == 0 && communityId == 0) com.balgram.privacy.GhostModeUiHelper.attachSearchPill(fragmentSearchField, actionBar, dialogStoriesCell, resourceProvider);
         contentView.addView(rightSlidingDialogContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         dialogsActivityStatusLayout = new DialogsActivityStatusLayout(context);
@@ -14928,6 +14932,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     // actionModeCloseView: colors are kept by its ThemeBind bindings
                     if (fragmentSearchField != null) {
                         fragmentSearchField.updateColors();
+                        com.balgram.privacy.GhostModeUiHelper.updateColors(fragmentSearchField, actionBar, dialogStoriesCell, resourceProvider);
                     }
     }
 

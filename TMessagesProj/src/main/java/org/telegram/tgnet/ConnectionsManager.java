@@ -493,6 +493,16 @@ public class ConnectionsManager extends BaseController {
             }
             object = modifiedRequest;
             object = FeedRequestNormalizer.normalize(currentAccount, object);
+            TLObject ghostReq = com.balgram.privacy.GhostModeController.interceptRequest(currentAccount, object);
+            if (ghostReq == null) {
+                Utilities.stageQueue.postRunnable(() -> {
+                    TLRPC.TL_error err = com.balgram.privacy.GhostModeController.makeBlockedError();
+                    if (onComplete != null) onComplete.run(null, err);
+                    else if (onCompleteTimestamp != null) onCompleteTimestamp.run(null, err, 0);
+                });
+                return;
+            }
+            object = ghostReq;
 
             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
             object.serializeToStream(buffer);

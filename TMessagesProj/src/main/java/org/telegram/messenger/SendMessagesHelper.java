@@ -4461,6 +4461,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
 
+        com.balgram.privacy.GhostModeController.applySendMessageParams(currentAccount, sendMessageParams);
+
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
 
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
