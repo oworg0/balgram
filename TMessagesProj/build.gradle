@@ -95,6 +95,12 @@ android {
         localProperties.load(project.rootProject.file('API_KEYS').newDataInputStream())
     }
 
+    Properties balgramLocalProperties = new Properties()
+    def balgramLocalPropsFile = project.rootProject.file('local.properties')
+    if (balgramLocalPropsFile.exists()) {
+        balgramLocalPropsFile.withInputStream { balgramLocalProperties.load(it) }
+    }
+
     defaultConfig {
         applicationId = "com.balgram.messenger"
         versionCode = Integer.parseInt(APP_VERSION_CODE)
@@ -158,10 +164,21 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("config/exteraGram.jks")
-            storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
-            keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
-            keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
+            def balgramStoreFile = balgramLocalProperties.getProperty("BALGRAM_STORE_FILE")?.trim()
+            def balgramStorePassword = balgramLocalProperties.getProperty("BALGRAM_STORE_PASSWORD")
+            def balgramKeyAlias = balgramLocalProperties.getProperty("BALGRAM_KEY_ALIAS")?.trim()
+            def balgramKeyPassword = balgramLocalProperties.getProperty("BALGRAM_KEY_PASSWORD")
+            if (balgramStoreFile && balgramStorePassword && balgramKeyAlias && balgramKeyPassword) {
+                storeFile file(balgramStoreFile)
+                storePassword balgramStorePassword
+                keyAlias balgramKeyAlias
+                keyPassword balgramKeyPassword
+            } else {
+                storeFile file("config/exteraGram.jks")
+                storePassword localProperties.getProperty("SIGNING_KEY_STORE_PASSWORD")
+                keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
+                keyPassword localProperties.getProperty("SIGNING_KEY_PASSWORD")
+            }
         }
     }
 

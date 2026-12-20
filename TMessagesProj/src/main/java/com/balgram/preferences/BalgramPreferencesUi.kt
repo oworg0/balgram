@@ -185,6 +185,8 @@ internal class BalgramHeaderCell(
     override fun isSameCell(other: Any?): Boolean = other is BalgramHeaderCell
 
     companion object {
+        const val BALGRAM_VERSION_NAME = "1.0.0"
+
         fun formatBuildVersion(): String {
             val info: PackageInfo? = try {
                 ApplicationLoader.applicationContext.packageManager
@@ -193,9 +195,9 @@ internal class BalgramHeaderCell(
                 null
             }
             val version = if (info != null) {
-                "${BuildVars.BUILD_VERSION_STRING} (${PackageInfoCompat.getLongVersionCode(info)})"
+                "$BALGRAM_VERSION_NAME (${PackageInfoCompat.getLongVersionCode(info)})"
             } else {
-                BuildVars.BUILD_VERSION_STRING
+                BALGRAM_VERSION_NAME
             }
             return if (BuildVars.IS_LITE_VERSION) "$version · Lite" else version
         }
