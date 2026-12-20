@@ -67,7 +67,6 @@ import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.GlassOutlineStyle;
 import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.debug.DebugActivity;
-import com.exteragram.messenger.preferences.MainPreferencesActivity;
 import com.exteragram.messenger.utils.AppUtils;
 import com.exteragram.messenger.utils.ui.tabs.HideOnScrollTracker;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
@@ -852,8 +851,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
-        items.add(SettingCell.Factory.of(-2, 0xFF2B6CB0, 0xFF1E4E8C, R.drawable.outline_shield_check, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
+        items.add(SettingCell.Factory.of(-1, 0xFF2B6CB0, 0xFF1E4E8C, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
 
         items.add(UItem.asShadow(null));
 
@@ -993,9 +991,6 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
         switch (item.id) {
             case -1:
-                presentSettingFragment(new MainPreferencesActivity());
-                break;
-            case -2:
                 presentSettingFragment(new com.balgram.preferences.BalgramPreferencesActivity());
                 break;
             case 1:

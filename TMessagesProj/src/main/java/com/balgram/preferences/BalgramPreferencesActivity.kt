@@ -1,34 +1,64 @@
 package com.balgram.preferences
 
+import android.content.Context
 import android.view.View
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.proxy.TgWsProxyPreferencesActivity
 import com.balgram.proxy.TgWsProxyStatus
 import com.balgram.utils.BalgramStrings
+import com.exteragram.messenger.plugins.PluginsController
+import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.preferences.GeneralPreferencesActivity
+import com.exteragram.messenger.preferences.OtherPreferencesActivity
+import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
+import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
+import org.telegram.messenger.LocaleController.getString
+import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
-class BalgramPreferencesActivity : BasePreferencesActivity(), TgWsProxyManager.Listener {
+class BalgramPreferencesActivity :
+    BasePreferencesActivity(),
+    TgWsProxyManager.Listener,
+    NotificationCenter.NotificationCenterDelegate {
 
     enum class Item {
-        TG_WS_PROXY;
+        HEADER,
+        GENERAL,
+        APPEARANCE,
+        CHATS,
+        BYPASS,
+        PLUGINS,
+        EXTERA,
+        BALGRAM_INFO;
 
         val id: Int = ordinal + 1
     }
+
+    private lateinit var headerCell: BalgramHeaderCell
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramPreferences)
 
     override fun onFragmentCreate(): Boolean {
         TgWsProxyManager.addListener(this)
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.proxySettingsChanged)
         return super.onFragmentCreate()
     }
 
     override fun onFragmentDestroy() {
         TgWsProxyManager.removeListener(this)
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.proxySettingsChanged)
         super.onFragmentDestroy()
+    }
+
+    override fun createView(context: Context): View {
+        headerCell = BalgramHeaderCell(context, resourceProvider) {
+            presentFragment(BalgramInfoPreferencesActivity())
+        }
+        return super.createView(context)
     }
 
     override fun onTgWsProxyStatusChanged(status: TgWsProxyStatus) {
@@ -37,23 +67,107 @@ class BalgramPreferencesActivity : BasePreferencesActivity(), TgWsProxyManager.L
         }
     }
 
+    override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+        if (id == NotificationCenter.proxySettingsChanged && fragmentView != null) {
+            listView.adapter?.update(true)
+        }
+    }
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramBypass)))
+        items.add(UItem.asCustomShadow(headerCell).setId(Item.HEADER.id))
+
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramCategoryMain)))
         items.add(
-            uButton(
-                Item.TG_WS_PROXY,
-                BalgramStrings.get(R.string.TgWsProxy),
+            BalgramMenuCardCell.Factory.of(
+                Item.GENERAL.id,
+                R.drawable.msg_media,
+                0xFF4EA4F6.toInt(),
+                getString(R.string.General),
+                BalgramStrings.get(R.string.BalgramGeneralSub),
+            )
+        )
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.APPEARANCE.id,
+                R.drawable.msg_theme,
+                0xFFA67BF5.toInt(),
+                getString(R.string.Appearance),
+                BalgramStrings.get(R.string.BalgramAppearanceSub),
+            )
+        )
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.CHATS.id,
+                R.drawable.msg_discussion,
+                0xFF43C59E.toInt(),
+                BalgramStrings.get(R.string.BalgramChatsTitle),
+                BalgramStrings.get(R.string.BalgramChatsSub),
+            )
+        )
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramCategoryExtra)))
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.BYPASS.id,
                 R.drawable.outline_shield_check,
-                value = TgWsProxyManager.getShortStatus(),
-                searchable = false,
+                0xFFF5A623.toInt(),
+                BalgramStrings.get(R.string.BalgramBypass),
+                buildBypassSubtitle(),
+            )
+        )
+        if (PluginsController.isPluginEngineSupported()) {
+            items.add(
+                BalgramMenuCardCell.Factory.of(
+                    Item.PLUGINS.id,
+                    R.drawable.msg_plugins,
+                    0xFFE86B9C.toInt(),
+                    getString(R.string.Plugins),
+                    BalgramStrings.get(R.string.BalgramPluginsSub),
+                )
+            )
+        }
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramCategoryInfo)))
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.EXTERA.id,
+                R.drawable.msg_fave,
+                0xFF5CA8F2.toInt(),
+                getString(R.string.exteraAppName),
+                BalgramStrings.get(R.string.BalgramExteraSub),
+            )
+        )
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.BALGRAM_INFO.id,
+                R.drawable.msg_info,
+                0xFF48C78E.toInt(),
+                BalgramStrings.get(R.string.BalgramAppName),
+                BalgramStrings.get(R.string.BalgramInfoSub),
             )
         )
         items.add(UItem.asShadow(null))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
-        if (item.id == Item.TG_WS_PROXY.id) {
-            presentFragment(TgWsProxyPreferencesActivity())
+        when (item.id) {
+            Item.GENERAL.id -> presentFragment(GeneralPreferencesActivity())
+            Item.APPEARANCE.id -> presentFragment(AppearancePreferencesActivity())
+            Item.CHATS.id -> presentFragment(ChatsPreferencesActivity())
+            Item.BYPASS.id -> presentFragment(TgWsProxyPreferencesActivity())
+            Item.PLUGINS.id -> presentFragment(PluginsActivity())
+            Item.EXTERA.id -> presentFragment(OtherPreferencesActivity())
+            Item.BALGRAM_INFO.id -> presentFragment(BalgramInfoPreferencesActivity())
         }
+    }
+
+    private fun buildBypassSubtitle(): String {
+        val cfg = TgWsProxyManager.getConfig()
+        if (!cfg.enabled) {
+            return BalgramStrings.get(R.string.BalgramBypassDisabled)
+        }
+        return "${BalgramStrings.get(R.string.BalgramBypassEnabled)} · ${TgWsProxyManager.getRouteModeLabel(cfg.routeMode)}"
     }
 }
