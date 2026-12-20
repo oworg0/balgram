@@ -226,6 +226,10 @@ object BalgramStrings {
         R.string.BalgramDisableAllPrivacyDone to "Все функции приватности отключены",
         R.string.BalgramClearAction to "Очистить",
         R.string.BalgramDisableAction to "Отключить",
+        R.string.BalgramGoToMessage to "К сообщению",
+        R.string.BalgramGoToMessageHint to "ID сообщения",
+        R.string.BalgramGoToMessageOpen to "Открыть",
+        R.string.BalgramGoToMessageClose to "Закрыть",
     )
 
     private val EN: Map<Int, String> = mapOf(
@@ -402,5 +406,9 @@ object BalgramStrings {
         R.string.BalgramDisableAllPrivacyDone to "All privacy features disabled",
         R.string.BalgramClearAction to "Clear",
         R.string.BalgramDisableAction to "Disable",
+        R.string.BalgramGoToMessage to "Go to message",
+        R.string.BalgramGoToMessageHint to "Message ID",
+        R.string.BalgramGoToMessageOpen to "Open",
+        R.string.BalgramGoToMessageClose to "Close",
     )
 }

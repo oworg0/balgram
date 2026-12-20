@@ -18,34 +18,45 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.text.TextPaint;
 
 import androidx.core.content.ContextCompat;
 
 import com.exteragram.messenger.ExteraConfig;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 
 public final class MessageExportWatermark {
 
+    private static final String WATERMARK_TEXT = "balGram";
     private static final int TOP_GAP = 8;
     private static final int BOTTOM_GAP = 12;
     private static final int PILL_HEIGHT = 26;
     private static final int MARK_HEIGHT = 14;
+    private static final int TEXT_GAP = 4;
+    private static final float TEXT_SIZE_DP = 12.5f;
     private static final int PILL_PADDING = (PILL_HEIGHT - MARK_HEIGHT) / 2;
     private static final int PILL_PADDING_RIGHT = PILL_PADDING + 2;
     private static final int CONTENT_PADDING = 8;
 
     private final Drawable mark;
+    private final TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final float textWidth;
     private final RectF pill = new RectF();
     private int lastColor;
 
     public MessageExportWatermark(Context context) {
-        mark = ContextCompat.getDrawable(context, R.drawable.extera_watermark).mutate();
+        mark = ContextCompat.getDrawable(context, R.drawable.balgram_logo).mutate();
+        textPaint.setTypeface(AndroidUtilities.bold());
+        textPaint.setTextSize(dp(TEXT_SIZE_DP));
+        textWidth = textPaint.measureText(WATERMARK_TEXT);
     }
 
     public static boolean isEnabled() {
@@ -80,6 +91,7 @@ public final class MessageExportWatermark {
         if (color != lastColor) {
             lastColor = color;
             mark.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
+            textPaint.setColor(color);
         }
         int pillHeight = getPillHeight();
         pill.set(left, top, left + getPillWidth(), top + pillHeight);
@@ -90,6 +102,9 @@ public final class MessageExportWatermark {
         int markTop = Math.round(pill.centerY() - markHeight / 2f);
         mark.setBounds(markLeft, markTop, markLeft + markWidth, markTop + markHeight);
         mark.draw(canvas);
+        Paint.FontMetrics fontMetrics = textPaint.getFontMetrics();
+        float textBaseline = pill.centerY() - (fontMetrics.ascent + fontMetrics.descent) / 2f;
+        canvas.drawText(WATERMARK_TEXT, markLeft + markWidth + dp(TEXT_GAP), textBaseline, textPaint);
     }
 
     public RectF getBounds() {
@@ -97,7 +112,7 @@ public final class MessageExportWatermark {
     }
 
     public int getPillWidth() {
-        return getMarkWidth() + dp(PILL_PADDING) + dp(PILL_PADDING_RIGHT);
+        return Math.round(getMarkWidth() + dp(TEXT_GAP) + textWidth + dp(PILL_PADDING) + dp(PILL_PADDING_RIGHT));
     }
 
     public int getPillHeight() {

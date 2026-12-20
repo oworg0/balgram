@@ -1919,6 +1919,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int tag_message = 28;
     private final static int boost_group = 29;
     private final static int to_beginning = 95;
+    private final static int balgram_jump_to_message = 99;
 
     private final static int bot_help = 30;
     private final static int bot_settings = 31;
@@ -4375,6 +4376,8 @@ public class ChatActivity extends BaseFragment implements
                     }
                 } else if (id == to_beginning) {
                     scrollToMessageId(1, 0, false, 0, true, 0);
+                } else if (id == balgram_jump_to_message) {
+                    com.balgram.chats.BalgramJumpToMessageDialog.show(ChatActivity.this);
                 } else if (id == show_pinned) {
                     setPinVisibility(true);
                 } else if (id == report) {
@@ -4855,6 +4858,7 @@ public class ChatActivity extends BaseFragment implements
             translateItem = headerItem.lazilyAddSubItem(translate, R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage));
             updateTranslateItemVisibility();
             headerItem.lazilyAddSubItem(to_beginning, R.drawable.msg_to_beginning, LocaleController.getString(R.string.ToBeginning));
+            headerItem.lazilyAddSubItem(balgram_jump_to_message, R.drawable.msg_link, com.balgram.utils.BalgramStrings.get(R.string.BalgramGoToMessage));
 
             boolean allowShowPinned = currentChat != null ? (ChatObject.canUserDoAction(currentChat, ChatObject.ACTION_PIN) || ChatObject.isChannel(currentChat)) : (currentEncryptedChat == null ? (currentUser != null) : false);
             if (allowShowPinned && !ChatObject.isMonoForum(currentChat)) {

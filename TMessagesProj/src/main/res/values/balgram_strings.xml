@@ -173,4 +173,8 @@
     <string name="BalgramDisableAllPrivacyDone">All privacy features disabled</string>
     <string name="BalgramClearAction">Clear</string>
     <string name="BalgramDisableAction">Disable</string>
+    <string name="BalgramGoToMessage">Go to message</string>
+    <string name="BalgramGoToMessageHint">Message ID</string>
+    <string name="BalgramGoToMessageOpen">Open</string>
+    <string name="BalgramGoToMessageClose">Close</string>
 </resources>

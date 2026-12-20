@@ -162,4 +162,8 @@
     <string name="BalgramDisableAllPrivacyDone">Все функции приватности отключены</string>
     <string name="BalgramClearAction">Очистить</string>
     <string name="BalgramDisableAction">Отключить</string>
+    <string name="BalgramGoToMessage">К сообщению</string>
+    <string name="BalgramGoToMessageHint">ID сообщения</string>
+    <string name="BalgramGoToMessageOpen">Открыть</string>
+    <string name="BalgramGoToMessageClose">Закрыть</string>
 </resources>
