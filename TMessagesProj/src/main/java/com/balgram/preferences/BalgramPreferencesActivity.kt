@@ -8,6 +8,7 @@ import com.balgram.privacy.PrivacyPreferencesActivity
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.proxy.TgWsProxyPreferencesActivity
 import com.balgram.proxy.TgWsProxyStatus
+import com.balgram.tools.ToolsPreferencesActivity
 import com.balgram.ui.InterfacePreferencesActivity
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.plugins.PluginsController
@@ -40,6 +41,7 @@ class BalgramPreferencesActivity :
         PRIVACY,
         INTERFACE,
         LOCAL_PREMIUM,
+        TOOLS,
         PLUGINS,
         EXTERA,
         BALGRAM_INFO;
@@ -175,6 +177,15 @@ class BalgramPreferencesActivity :
                 BalgramStrings.get(R.string.BalgramLocalPremiumSub),
             )
         )
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.TOOLS.id,
+                R.drawable.balgram_tools,
+                0xFF34B3C1.toInt(),
+                BalgramStrings.get(R.string.BalgramTools),
+                BalgramStrings.get(R.string.BalgramToolsSub),
+            )
+        )
         if (PluginsController.isPluginEngineSupported()) {
             items.add(
                 BalgramMenuCardCell.Factory.of(
@@ -219,6 +230,7 @@ class BalgramPreferencesActivity :
             Item.PRIVACY.id -> presentFragment(PrivacyPreferencesActivity())
             Item.INTERFACE.id -> presentFragment(InterfacePreferencesActivity())
             Item.LOCAL_PREMIUM.id -> presentFragment(LocalPremiumPreferencesActivity())
+            Item.TOOLS.id -> presentFragment(ToolsPreferencesActivity())
             Item.PLUGINS.id -> presentFragment(PluginsActivity())
             Item.EXTERA.id -> presentFragment(OtherPreferencesActivity())
             Item.BALGRAM_INFO.id -> presentFragment(BalgramInfoPreferencesActivity())

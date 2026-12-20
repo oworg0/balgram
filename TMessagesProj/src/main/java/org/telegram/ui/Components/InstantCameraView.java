@@ -1171,6 +1171,54 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
         }
     }
 
+    private void sendRoundConfirmed(boolean notify, int scheduleDate, int scheduleRepeatPeriod, int ttl, long effectId, long stars) {
+        if (videoEncoder != null && recordedTime > 800) {
+            requestStopRecording(ENCODER_SEND_SEND, new SendOptions(notify, scheduleDate, scheduleRepeatPeriod, ttl, effectId, stars));
+            return;
+        }
+        if (BuildVars.DEBUG_VERSION && !cameraFile.exists()) {
+            FileLog.e(new RuntimeException("file not found :( round video"));
+        }
+        if (videoEditedInfo == null) {
+            videoEditedInfo = new VideoEditedInfo();
+            videoEditedInfo.startTime = -1;
+            videoEditedInfo.endTime = -1;
+        }
+        if (videoEditedInfo.needConvert()) {
+            file = null;
+            encryptedFile = null;
+            key = null;
+            iv = null;
+            double totalDuration = videoEditedInfo.estimatedDuration;
+            long startTime = videoEditedInfo.startTime >= 0 ? videoEditedInfo.startTime : 0;
+            long endTime = videoEditedInfo.endTime >= 0 ? videoEditedInfo.endTime : videoEditedInfo.estimatedDuration;
+            videoEditedInfo.estimatedDuration = endTime - startTime;
+            videoEditedInfo.estimatedSize = Math.max(1, (long) (size * (videoEditedInfo.estimatedDuration / totalDuration)));
+            videoEditedInfo.bitrate = SystemUtils.getRoundVideoBitrate() * 1024;
+            if (videoEditedInfo.startTime > 0) {
+                videoEditedInfo.startTime *= 1000;
+            }
+            if (videoEditedInfo.endTime > 0) {
+                videoEditedInfo.endTime *= 1000;
+            }
+            FileLoader.getInstance(currentAccount).cancelFileUpload(cameraFile.getAbsolutePath(), false);
+        } else {
+            videoEditedInfo.estimatedSize = Math.max(1, size);
+        }
+        videoEditedInfo.file = file;
+        videoEditedInfo.encryptedFile = encryptedFile;
+        videoEditedInfo.key = key;
+        videoEditedInfo.iv = iv;
+        MediaController.PhotoEntry entry = new MediaController.PhotoEntry(0, 0, 0, cameraFile.getAbsolutePath(), 0, true, 0, 0, 0);
+        entry.ttl = ttl;
+        entry.effectId = effectId;
+        delegate.sendMedia(entry, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, false, stars);
+        if (scheduleDate != 0) {
+            startAnimation(false, false);
+        }
+        MediaController.getInstance().requestRecordAudioFocus(false);
+    }
+
     public void send(int state, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int ttl, long effectId, long stars) {
         if (textureView == null) {
             return;
@@ -1181,51 +1229,16 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
             videoPlayer = null;
         }
         if (state == 4) {
-            if (videoEncoder != null && recordedTime > 800) {
-                requestStopRecording(ENCODER_SEND_SEND, new SendOptions(notify, scheduleDate, scheduleRepeatPeriod, ttl, effectId, stars));
+            if (com.balgram.tools.BalgramConfirmHelper.confirmRoundVideo(getContext(), resourcesProvider, () -> sendRoundConfirmed(notify, scheduleDate, scheduleRepeatPeriod, ttl, effectId, stars), () -> {
+                if (videoEncoder != null && recordedTime > 800) {
+                    requestStopRecording(ENCODER_SEND_CANCEL, new SendOptions(true, 0, 0, 0, 0, 0));
+                } else {
+                    send(0, false, 0, 0, 0, 0, 0);
+                }
+            })) {
                 return;
             }
-            if (BuildVars.DEBUG_VERSION && !cameraFile.exists()) {
-                FileLog.e(new RuntimeException("file not found :( round video"));
-            }
-            if (videoEditedInfo == null) {
-                videoEditedInfo = new VideoEditedInfo();
-                videoEditedInfo.startTime = -1;
-                videoEditedInfo.endTime = -1;
-            }
-            if (videoEditedInfo.needConvert()) {
-                file = null;
-                encryptedFile = null;
-                key = null;
-                iv = null;
-                double totalDuration = videoEditedInfo.estimatedDuration;
-                long startTime = videoEditedInfo.startTime >= 0 ? videoEditedInfo.startTime : 0;
-                long endTime = videoEditedInfo.endTime >= 0 ? videoEditedInfo.endTime : videoEditedInfo.estimatedDuration;
-                videoEditedInfo.estimatedDuration = endTime - startTime;
-                videoEditedInfo.estimatedSize = Math.max(1, (long) (size * (videoEditedInfo.estimatedDuration / totalDuration)));
-                videoEditedInfo.bitrate = SystemUtils.getRoundVideoBitrate() * 1024;
-                if (videoEditedInfo.startTime > 0) {
-                    videoEditedInfo.startTime *= 1000;
-                }
-                if (videoEditedInfo.endTime > 0) {
-                    videoEditedInfo.endTime *= 1000;
-                }
-                FileLoader.getInstance(currentAccount).cancelFileUpload(cameraFile.getAbsolutePath(), false);
-            } else {
-                videoEditedInfo.estimatedSize = Math.max(1, size);
-            }
-            videoEditedInfo.file = file;
-            videoEditedInfo.encryptedFile = encryptedFile;
-            videoEditedInfo.key = key;
-            videoEditedInfo.iv = iv;
-            MediaController.PhotoEntry entry = new MediaController.PhotoEntry(0, 0, 0, cameraFile.getAbsolutePath(), 0, true, 0, 0, 0);
-            entry.ttl = ttl;
-            entry.effectId = effectId;
-            delegate.sendMedia(entry, videoEditedInfo, notify, scheduleDate, scheduleRepeatPeriod, false, stars);
-            if (scheduleDate != 0) {
-                startAnimation(false, false);
-            }
-            MediaController.getInstance().requestRecordAudioFocus(false);
+            sendRoundConfirmed(notify, scheduleDate, scheduleRepeatPeriod, ttl, effectId, stars);
         } else {
             cancelled = recordedTime < 800;
             recording = false;

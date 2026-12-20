@@ -3203,6 +3203,23 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     });
                                     return true;
                                 }
+                                if (com.balgram.tools.BalgramConfirmHelper.confirmVoice(parentActivity, resourcesProvider, () -> {
+                                    MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
+                                    delegate.needStartRecordAudio(0);
+                                    recordingAudioVideo = false;
+                                    messageTransitionIsRunning = false;
+                                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                                }, () -> {
+                                    MediaController.getInstance().stopRecording(0, false, 0, voiceOnce, 0);
+                                    delegate.needStartRecordAudio(0);
+                                    millisecondsRecorded = 0;
+                                    recordingAudioVideo = false;
+                                    messageTransitionIsRunning = false;
+                                    updateRecordInterface(RECORD_STATE_CANCEL_BY_GESTURE, true);
+                                })) {
+                                    MediaController.getInstance().toggleRecordingPause(voiceOnce);
+                                    return true;
+                                }
                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
                                 delegate.needStartRecordAudio(0);
                             }
@@ -3320,6 +3337,23 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 }
                                 if (recordingAudioVideo && isInScheduleMode()) {
                                     AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
+                                }
+                                if (com.balgram.tools.BalgramConfirmHelper.confirmVoice(parentActivity, resourcesProvider, () -> {
+                                    delegate.needStartRecordAudio(0);
+                                    MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
+                                    recordingAudioVideo = false;
+                                    messageTransitionIsRunning = false;
+                                    updateRecordInterface(RECORD_STATE_SENDING, true);
+                                }, () -> {
+                                    delegate.needStartRecordAudio(0);
+                                    MediaController.getInstance().stopRecording(0, false, 0, voiceOnce, 0);
+                                    millisecondsRecorded = 0;
+                                    recordingAudioVideo = false;
+                                    messageTransitionIsRunning = false;
+                                    updateRecordInterface(RECORD_STATE_CANCEL_BY_GESTURE, true);
+                                })) {
+                                    MediaController.getInstance().toggleRecordingPause(voiceOnce);
+                                    return true;
                                 }
                                 delegate.needStartRecordAudio(0);
                                 MediaController.getInstance().stopRecording(isInScheduleMode() ? 3 : 1, true, 0, voiceOnce, 0);
@@ -13175,7 +13209,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 delegate.onMessageSend(null, notify, scheduleDate, 0, 0);
                             }
                         };
-                        if (!showConfirmAlert(runnable)) {
+                        if (!com.balgram.tools.BalgramConfirmHelper.confirmGif(parentActivity, resourcesProvider, runnable) && !showConfirmAlert(runnable)) {
                             runnable.run();
                         }
                     });
@@ -13451,7 +13485,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
-                if (!showConfirmAlert(runnable)) {
+                if (!com.balgram.tools.BalgramConfirmHelper.confirmSticker(parentActivity, resourcesProvider, runnable) && !showConfirmAlert(runnable)) {
                     runnable.run();
                 }
             });

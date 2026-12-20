@@ -95,6 +95,9 @@ public class VoIPHelper {
 			}
 			return;
 		}
+		if (com.balgram.tools.BalgramConfirmHelper.confirmAlreadyConfirmedCall(activity, user, videoCall, () -> startCall(user, videoCall, canVideoCall, activity, userFull, accountInstance, true))) {
+			return;
+		}
 
 		if (ConnectionsManager.getInstance(UserConfig.selectedAccount).getConnectionState() != ConnectionsManager.ConnectionStateConnected) {
 			boolean isAirplaneMode = Settings.System.getInt(activity.getContentResolver(), Settings.System.AIRPLANE_MODE_ON, 0) != 0;

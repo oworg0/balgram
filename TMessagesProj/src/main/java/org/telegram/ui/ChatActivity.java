@@ -1497,6 +1497,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_IMPORT_SETTINGS = 207;
     private final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
+    public final static int OPTION_BALGRAM_TTS = 210;
 
     private final Client client = new Client.Builder().build();
 
@@ -3689,6 +3690,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onFragmentDestroy() {
+        com.balgram.tools.BalgramTtsController.stop();
         if (swipeActionsHelper != null) {
             swipeActionsHelper.detach();
         }
@@ -32689,6 +32691,7 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onPause() {
+        com.balgram.tools.BalgramTtsController.stop();
         if (quickTilesMenu != null) quickTilesMenu.dismiss(false);
         super.onPause();
         ChatScreenshotExportBridge.onChatPaused(this);
@@ -37471,6 +37474,9 @@ public class ChatActivity extends BaseFragment implements
             case OPTION_WELCOME_REVERT:
                 getMessagesController().revertWelcomeEphemeralMessage(selectedObject);
                 break;
+            case OPTION_BALGRAM_TTS:
+                com.balgram.tools.BalgramTtsController.handleMenuClick(this, selectedObject, selectedObjectGroup);
+                break;
             case OPTION_SUGGESTION_ADD_OFFER:
             case OPTION_SUGGESTION_EDIT_PRICE: {
                 final MessageObject msg = selectedObjectGroup != null ? selectedObjectGroup.findPrimaryMessageObject() : selectedObject;
@@ -41061,6 +41067,10 @@ public class ChatActivity extends BaseFragment implements
                 ChatMessageUnsupportedCell cell = new ChatMessageUnsupportedCell(mContext, themeDelegate);
                 cell.setDelegate(getChatMessageCellDelegate());
                 view = cell;
+            } else if (viewType == com.balgram.tools.BalgramPostFilter.VIEW_TYPE_FILTERED_HIDDEN) {
+                view = new com.balgram.tools.BalgramPostFilterHiddenView(mContext);
+            } else if (viewType == com.balgram.tools.BalgramPostFilter.VIEW_TYPE_FILTERED_COLLAPSED) {
+                view = new com.balgram.tools.BalgramPostFilterPlaceholderCell(mContext, themeDelegate);
             }
             view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
             return new RecyclerListView.Holder(view);
@@ -41139,6 +41149,18 @@ public class ChatActivity extends BaseFragment implements
 
                 MessageObject message = messages.get(position - messagesStartRow);
                 View view = holder.itemView;
+                if (view instanceof com.balgram.tools.BalgramPostFilterHiddenView) {
+                    return;
+                }
+                if (view instanceof com.balgram.tools.BalgramPostFilterPlaceholderCell) {
+                    ((com.balgram.tools.BalgramPostFilterPlaceholderCell) view).bind(message, () -> {
+                        int pos = holder.getAdapterPosition();
+                        if (pos >= 0 && chatAdapter != null) {
+                            chatAdapter.notifyItemChanged(pos);
+                        }
+                    });
+                    return;
+                }
 
                 if (view instanceof ChatMessageCell) {
                     final ChatMessageCell messageCell = (ChatMessageCell) view;
@@ -41737,7 +41759,12 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     messages = ChatActivity.this.messages;
                 }
-                return messages.get(position - messagesStartRow).contentType;
+                final MessageObject msgObj = messages.get(position - messagesStartRow);
+                int filteredViewType = com.balgram.tools.BalgramPostFilter.getFilteredViewType(currentChat, msgObj, getValidGroupedMessage(msgObj));
+                if (filteredViewType != -1) {
+                    return filteredViewType;
+                }
+                return msgObj.contentType;
             } else if (position == botInfoRow) {
                 return 3;
             } else if (position == userInfoRow) {
@@ -50217,6 +50244,7 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+        com.balgram.tools.BalgramTtsController.appendMenuOption(primaryMessage, items, options, icons, OPTION_BALGRAM_TTS);
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {

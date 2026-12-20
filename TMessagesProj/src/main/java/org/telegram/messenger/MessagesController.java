@@ -1437,6 +1437,10 @@ public class MessagesController extends BaseController implements NotificationCe
                 return 0;
             }
         }
+        if (sortingDialogFilter != null) {
+            int localPinCmp = com.balgram.tools.BalgramLocalPins.compareFilterDialogs(currentAccount, sortingDialogFilter.id, dialog1.id, dialog2.id);
+            if (localPinCmp != 0) return localPinCmp;
+        }
         MediaDataController mediaDataController = getMediaDataController();
         long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));
         long date2 = DialogObject.getLastMessageOrDraftDate(dialog2, mediaDataController.getDraft(dialog2.id, 0));
@@ -1472,6 +1476,10 @@ public class MessagesController extends BaseController implements NotificationCe
             } else {
                 return 0;
             }
+        }
+        if (dialog1.folder_id == dialog2.folder_id) {
+            int localPinCmp = com.balgram.tools.BalgramLocalPins.compareFolderDialogs(currentAccount, dialog1.folder_id, dialog1.id, dialog2.id);
+            if (localPinCmp != 0) return localPinCmp;
         }
         MediaDataController mediaDataController = getMediaDataController();
         long date1 = DialogObject.getLastMessageOrDraftDate(dialog1, mediaDataController.getDraft(dialog1.id, 0));

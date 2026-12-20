@@ -9177,7 +9177,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     maxPinnedCount = getMessagesController().maxPinnedDialogsCountDefault;
                 }
             }
-            hasPinAction[0] = !(newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount);
+            hasPinAction[0] = com.balgram.tools.BalgramLocalPins.isEnabled() || !(newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount);
         }
 
         if (hasPinAction[0]) {
@@ -9206,10 +9206,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     if (undoView == null) {
                         return;
                     }
+                    boolean wasLocallyPinned = filter != null
+                        ? com.balgram.tools.BalgramLocalPins.isFilterPinned(currentAccount, filter.id, dialogId)
+                        : com.balgram.tools.BalgramLocalPins.isFolderPinned(currentAccount, folderId, dialogId);
+                    boolean handledLocally = false;
                     if (!isDialogPinned(dialog)) {
                         pinDialog(dialogId, true, filter, minPinnedNum, true);
+                        handledLocally = filter != null
+                            ? com.balgram.tools.BalgramLocalPins.isFilterPinned(currentAccount, filter.id, dialogId)
+                            : com.balgram.tools.BalgramLocalPins.isFolderPinned(currentAccount, folderId, dialogId);
                         undoView.showWithAction(0, UndoView.ACTION_PIN_DIALOGS, 1, 1600, null, null);
-                        if (filter != null) {
+                        if (filter != null && !handledLocally) {
                             if (encryptedChat != null) {
                                 if (!filter.alwaysShow.contains(encryptedChat.user_id)) {
                                     filter.alwaysShow.add(encryptedChat.user_id);
@@ -9221,13 +9228,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                             }
                         }
                     } else {
+                        handledLocally = wasLocallyPinned;
                         pinDialog(dialogId, false, filter, minPinnedNum, true);
                         undoView.showWithAction(0, UndoView.ACTION_UNPIN_DIALOGS, 1, 1600, null, null);
                     }
-                    if (filter != null) {
-                        FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.emoticon, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
+                    if (!handledLocally) {
+                        if (filter != null) {
+                            FilterCreateActivity.saveFilterToServer(filter, filter.flags, filter.name, filter.entities, filter.title_noanimate, filter.color, filter.emoticon, filter.alwaysShow, filter.neverShow, filter.pinnedDialogs, false, false, true, true, false, DialogsActivity.this, null);
+                        }
+                        getMessagesController().reorderPinnedDialogs(folderId, null, 0);
                     }
-                    getMessagesController().reorderPinnedDialogs(folderId, null, 0);
                     updateCounters(true);
                     if (viewPages != null) {
                         for (ViewPage viewPage : viewPages) {
@@ -9626,9 +9636,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             filter = null;
         }
         if (filter != null) {
-            return filter.pinnedDialogs.indexOfKey(dialog.id) >= 0;
+            return filter.pinnedDialogs.indexOfKey(dialog.id) >= 0 || com.balgram.tools.BalgramLocalPins.isFilterPinned(currentAccount, filter.id, dialog.id);
         }
-        return dialog.pinned;
+        return dialog.pinned || com.balgram.tools.BalgramLocalPins.isFolderPinned(currentAccount, folderId, dialog.id);
     }
 
     private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int action, boolean alert, boolean longPress) {
@@ -9726,7 +9736,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersPinnedLimitPremium : getMessagesController().dialogFiltersPinnedLimitDefault;
             }
-            if (newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount) {
+            if (!com.balgram.tools.BalgramLocalPins.isEnabled() && (newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount)) {
                 if (folderId != 0 || filter != null) {
                     AlertsCreator.showSimpleAlert(DialogsActivity.this, LocaleController.formatString("PinFolderLimitReached", R.string.PinFolderLimitReached, LocaleController.formatPluralString("Chats", maxPinnedCount)));
                 } else {
@@ -9871,7 +9881,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                     pinnedActionCount++;
                     pinDialog(selectedDialog, true, filter, minPinnedNum, count == 1);
-                    if (filter != null) {
+                    if (filter != null && !com.balgram.tools.BalgramLocalPins.isFilterPinned(currentAccount, filter.id, selectedDialog)) {
                         minPinnedNum++;
                         if (encryptedChat != null) {
                             if (!filter.alwaysShow.contains(encryptedChat.user_id)) {
@@ -10127,11 +10137,28 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         int currentPosition = viewPages[0].layoutManager.findFirstVisibleItemPosition();
 
         if (filter != null) {
+            if (!pin && com.balgram.tools.BalgramLocalPins.isFilterPinned(currentAccount, filter.id, selectedDialog)) {
+                com.balgram.tools.BalgramLocalPins.setFilterPinned(currentAccount, filter.id, selectedDialog, false);
+                return;
+            }
             int index = filter.pinnedDialogs.get(selectedDialog, Integer.MIN_VALUE);
             if (!pin && index == Integer.MIN_VALUE) {
                 return;
             }
-
+            if (pin && index == Integer.MIN_VALUE && com.balgram.tools.BalgramLocalPins.shouldUseLocalPinForFilter(currentAccount, filter, selectedDialog)) {
+                com.balgram.tools.BalgramLocalPins.setFilterPinned(currentAccount, filter.id, selectedDialog, true);
+                return;
+            }
+        } else {
+            if (!pin && com.balgram.tools.BalgramLocalPins.isFolderPinned(currentAccount, folderId, selectedDialog)) {
+                com.balgram.tools.BalgramLocalPins.setFolderPinned(currentAccount, folderId, selectedDialog, false);
+                return;
+            }
+            TLRPC.Dialog dCheck = getMessagesController().dialogs_dict.get(selectedDialog);
+            if (pin && (dCheck == null || !dCheck.pinned) && com.balgram.tools.BalgramLocalPins.shouldUseLocalPinForFolder(currentAccount, folderId, selectedDialog)) {
+                com.balgram.tools.BalgramLocalPins.setFolderPinned(currentAccount, folderId, selectedDialog, true);
+                return;
+            }
         }
 
         debugLastUpdateAction = pin ? 4 : 5;

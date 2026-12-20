@@ -7480,6 +7480,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             updateTaskDescription();
         }
+        com.balgram.tools.BalgramGiftScheduler.checkDueTasks(currentAccount);
         LocationController.onAppResumed();
         checkWasMutedByAdmin(true);
         //FileLog.d("UI resume time = " + (SystemClock.elapsedRealtime() - ApplicationLoader.startTime));

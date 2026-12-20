@@ -3564,9 +3564,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         lastMessageDate = dialog.last_message_date;
                         if (dialogsType == 7 || dialogsType == 8) {
                             MessagesController.DialogFilter filter = MessagesController.getInstance(currentAccount).selectedDialogFilter[dialogsType == 8 ? 1 : 0];
-                            drawPin = filter != null && filter.pinnedDialogs.indexOfKey(dialog.id) >= 0;
+                            drawPin = filter != null && (filter.pinnedDialogs.indexOfKey(dialog.id) >= 0 || com.balgram.tools.BalgramLocalPins.isFilterPinned(currentAccount, filter.id, dialog.id));
                         } else {
-                            drawPin = currentDialogFolderId == 0 && dialog.pinned;
+                            drawPin = (currentDialogFolderId == 0 && dialog.pinned) || com.balgram.tools.BalgramLocalPins.isFolderPinned(currentAccount, currentDialogFolderId, dialog.id);
                         }
                         if (message != null) {
                             lastSendState = message.messageOwner.send_state;
