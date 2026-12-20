@@ -340,8 +340,9 @@ abstract class BasePreferencesActivity : BaseFragment() {
 
     override fun onInsets(left: Int, top: Int, right: Int, bottom: Int) {
         topInset = top
+        val extraBottom = if (com.balgram.ui.BalgramUiController.isMainTabFragment(this) && com.exteragram.messenger.config.visible()) dp(com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper.getTabsViewHeightDp().toFloat()) else 0
         listView.apply {
-            setPadding(0, getListTopPadding(top) + getPinnedHeaderOffset(), 0, bottom)
+            setPadding(0, getListTopPadding(top) + getPinnedHeaderOffset(), 0, bottom + extraBottom)
             setClipToPadding(false)
         }
         updatePinnedHeaderPosition()

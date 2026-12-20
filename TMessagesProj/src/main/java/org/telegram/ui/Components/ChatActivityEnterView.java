@@ -5002,7 +5002,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 sendPopupLayout.setShownFromBottom(false);
 
                 boolean containsText = !TextUtils.isEmpty(getEditText());
-                if (parentFragment != null && containsText) {
+                if (parentFragment != null && containsText && !com.balgram.ui.BalgramUiController.shouldHideAiEditor()) {
                     final boolean hidden = AiConfig.getPreferences().getBoolean("ai_hint_hidden", false);
                     if (!AiController.canUseAI() && !hidden) {
                         FrameLayout hintView = new FrameLayout(getContext());
@@ -5391,7 +5391,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
         final boolean containsText = messageEditText != null && !TextUtils.isEmpty(messageEditText.getText());
 
-        if (parentFragment != null && containsText) {
+        if (parentFragment != null && containsText && !com.balgram.ui.BalgramUiController.shouldHideAiEditor()) {
             final boolean hidden = AiConfig.getPreferences().getBoolean("ai_hint_hidden", false);
             if (!AiController.canUseAI() && !hidden) {
                 FrameLayout hintView = new FrameLayout(getContext());
@@ -6631,7 +6631,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-        final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
+        final boolean show = !com.balgram.ui.BalgramUiController.shouldHideAiEditor() && ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
 
         if (shownAiButton == show) return;
         if (show) {
@@ -11762,6 +11762,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         final TLRPC.UserFull myUserInfo = MessagesController.getInstance(currentAccount).getUserFull(UserConfig.getInstance(currentAccount).getClientUserId());
         final TLRPC.User user = getParentFragment() == null ? null : getParentFragment().getCurrentUser();
         final boolean visible =
+                !com.balgram.ui.BalgramUiController.shouldHideGiftButtons() &&
                 !MessagesController.getInstance(currentAccount).premiumPurchaseBlocked() &&
                         getParentFragment() != null && user != null &&
                         !BuildVars.IS_BILLING_UNAVAILABLE &&

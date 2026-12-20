@@ -7395,10 +7395,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 forwardedNameLayout[0] = null;
                 forwardedNameLayout[1] = null;
                 drawName = false;
-                if (channelRecommendationsCell == null) {
-                    channelRecommendationsCell = new ChannelRecommendationsCell(this);
+                if (com.balgram.ui.BalgramUiController.shouldHideSimilarChannels()) {
+                    channelRecommendationsCell = null;
+                } else {
+                    if (channelRecommendationsCell == null) {
+                        channelRecommendationsCell = new ChannelRecommendationsCell(this);
+                    }
+                    channelRecommendationsCell.setMessageObject(messageObject);
                 }
-                channelRecommendationsCell.setMessageObject(messageObject);
             } else if (messageObject.isExpiredStory()) {
                 if (!messageIdChanged) {
                     requestLayout();
@@ -17105,7 +17109,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             }
 
-            int boosts = currentMessageObject.messageOwner.from_boosts_applied;
+            int boosts = com.balgram.ui.BalgramUiController.shouldHideBoostCounter() ? 0 : currentMessageObject.messageOwner.from_boosts_applied;
             if (boosts > 0) {
                 if (adminString == null) {
                     adminString = new SpannableStringBuilder();

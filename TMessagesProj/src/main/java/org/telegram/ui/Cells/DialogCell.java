@@ -1577,7 +1577,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         } else if (chat.fake) {
                             drawScam = 2;
                             Theme.dialogs_fakeDrawable.checkText();
-                        } else if (DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0) {
+                        } else if (!com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0) {
                             drawPremium = true;
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.center = LocaleController.isRTL;
@@ -1610,9 +1610,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         boolean canShowBadge = badge != null && user != null && !UserObject.isUserSelf(user);
                         boolean rightStatusOccupied = drawScam != 0 || drawVerified;
                         drawBadge = false;
-                        drawPremium = MessagesController.getInstance(currentAccount).isPremiumUser(user) && UserConfig.getInstance(currentAccount).clientUserId != user.id && user.id != 0;
+                        drawPremium = !com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() && MessagesController.getInstance(currentAccount).isPremiumUser(user) && UserConfig.getInstance(currentAccount).clientUserId != user.id && user.id != 0;
                         if (drawPremium) {
-                            Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
+                            Long emojiStatusId = com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() ? null : UserObject.getEmojiStatusDocumentId(user);
                             emojiStatus.center = LocaleController.isRTL;
                             if (emojiStatusId != null) {
                                 rightStatusOccupied = true;
@@ -3628,7 +3628,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             var secondaryBadge = BadgesController.INSTANCE.getSecondaryBadge(user);
                             boolean canShowBadge = badge != null && user != null && !UserObject.isUserSelf(user);
                             boolean rightStatusOccupied = !forbidVerified && user.verified || user.scam || user.fake;
-                            if (DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
+                            if (!com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
                                 emojiStatus.set(DialogObject.getEmojiStatusDocumentId(user.emoji_status), animated);
                                 emojiStatus.setParticles(DialogObject.isEmojiStatusCollectible(user.emoji_status), animated);
                                 rightStatusOccupied = true;
@@ -3652,7 +3652,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     if (chat != null) {
                         chat = MessagesController.getInstance(currentAccount).getChat(chat.id);
                         var badge = chat != null ? BadgesController.INSTANCE.getBadge(chat) : null;
-                        if (chat != null && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0)  {
+                        if (chat != null && !com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0)  {
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(DialogObject.getEmojiStatusDocumentId(chat.emoji_status), animated);
                             emojiStatus.setParticles(DialogObject.isEmojiStatusCollectible(chat.emoji_status), animated);
@@ -3660,7 +3660,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(badge.getDocumentId(), animated);
                             emojiStatus.setParticles(true, animated);
-                        } else {
+                        } else if (!com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses()) {
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(PremiumGradient.getInstance().premiumStarDrawableMini, animated);
                             emojiStatus.setParticles(false, animated);

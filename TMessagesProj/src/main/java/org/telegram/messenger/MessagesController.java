@@ -24108,11 +24108,11 @@ public class MessagesController extends BaseController implements NotificationCe
         public int more;
 
         public static boolean hasRecommendations(ChannelRecommendations rec) {
-            return rec != null && !rec.chats.isEmpty();
+            return !com.balgram.ui.BalgramUiController.shouldHideSimilarChannels() && rec != null && !rec.chats.isEmpty();
         }
 
         public static boolean hasRecommendations(int currentAccount, long dialogId) {
-            return hasRecommendations(MessagesController.getInstance(currentAccount).getChannelRecommendations(dialogId));
+            return !com.balgram.ui.BalgramUiController.shouldHideSimilarChannels() && hasRecommendations(MessagesController.getInstance(currentAccount).getChannelRecommendations(dialogId));
         }
     }
 

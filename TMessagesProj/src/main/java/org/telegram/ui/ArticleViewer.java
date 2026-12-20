@@ -2008,7 +2008,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
             adapter.currentPage = webPage;
 
             ArrayList<TL_iv.PageBlock> visibleBlocks = webPage.cached_page.blocks;
-            if (!ExteraConfig.getTelegramAiInstantViewSummaries()) {
+            if (!ExteraConfig.getTelegramAiInstantViewSummaries() || com.balgram.ui.BalgramUiController.shouldHideAiInstantViewSummaries()) {
                 visibleBlocks = new ArrayList<>(webPage.cached_page.blocks.size());
                 for (TL_iv.PageBlock block : webPage.cached_page.blocks) {
                     if (!isCocoonAiSummaryBlock(block)) {

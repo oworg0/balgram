@@ -97,11 +97,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final String ARG_DRAWER_ACCOUNT_PREVIEW = "drawer_account_preview";
 
     public int getTabsCount() {
-        int count = 3;
-        if (hasContactsOrFeedTab()) {
-            count++;
-        }
-        return count;
+        return com.balgram.ui.BalgramUiController.getActiveTabsCount(currentAccount);
     }
 
     private boolean isFeedTabEnabled() {
@@ -113,34 +109,38 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     }
 
     private int getPositionChats() {
-        return 0;
+        return indexToPosition(INDEX_CHATS);
     }
 
     private int getPositionContacts() {
-        return 1;
+        int feedPos = indexToPosition(INDEX_FEED);
+        if (feedPos >= 0) return feedPos;
+        return indexToPosition(INDEX_CONTACTS);
     }
 
     private int getPositionCallsOrSettings() {
-        return hasContactsOrFeedTab() ? 2 : 1;
+        int callsPos = indexToPosition(INDEX_CALLS);
+        if (callsPos >= 0) return callsPos;
+        return indexToPosition(INDEX_SETTINGS);
     }
 
     private int getPositionProfile() {
-        return hasContactsOrFeedTab() ? 3 : 2;
+        return indexToPosition(INDEX_PROFILE);
     }
 
-    private static final int INDEX_CHATS = 0;
-    private static final int INDEX_CONTACTS = 1;
-    private static final int INDEX_SETTINGS = 2;
-    private static final int INDEX_CALLS = 3;
-    private static final int INDEX_PROFILE = 4;
-    private static final int INDEX_FEED = 5;
+    private static final int INDEX_CHATS = com.balgram.ui.BalgramUiController.INDEX_CHATS;
+    private static final int INDEX_CONTACTS = com.balgram.ui.BalgramUiController.INDEX_CONTACTS;
+    private static final int INDEX_SETTINGS = com.balgram.ui.BalgramUiController.INDEX_SETTINGS;
+    private static final int INDEX_CALLS = com.balgram.ui.BalgramUiController.INDEX_CALLS;
+    private static final int INDEX_PROFILE = com.balgram.ui.BalgramUiController.INDEX_PROFILE;
+    private static final int INDEX_FEED = com.balgram.ui.BalgramUiController.INDEX_FEED;
+    private static final int INDEX_BALGRAM = com.balgram.ui.BalgramUiController.INDEX_BALGRAM;
+    private static final int INDEX_PLUGINS = com.balgram.ui.BalgramUiController.INDEX_PLUGINS;
+    private static final int INDEX_ARCHIVE = com.balgram.ui.BalgramUiController.INDEX_ARCHIVE;
+    private static final int INDEX_SAVED = com.balgram.ui.BalgramUiController.INDEX_SAVED;
 
     private int indexToPosition(int index) {
-        if (index == INDEX_CHATS) return getPositionChats();
-        if (index == INDEX_CONTACTS || index == INDEX_FEED) return getPositionContacts();
-        if (index == INDEX_SETTINGS || index == INDEX_CALLS) return getPositionCallsOrSettings();
-        if (index == INDEX_PROFILE) return getPositionProfile();
-        return 0;
+        return com.balgram.ui.BalgramUiController.getPositionForIndex(currentAccount, index);
     }
 
     private static final int ANIMATOR_ID_TABS_VISIBLE = 0;
@@ -396,11 +396,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setClipChildren(false);
         MainTabsUiHelper.applyTabsLayoutStyle(tabsView);
 
-        tabs = new GlassTabView[6];
+        tabs = new GlassTabView[com.balgram.ui.BalgramUiController.TOTAL_TAB_SLOTS];
         tabs[INDEX_CHATS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
         tabs[INDEX_CHATS].setOnLongClickListener(v -> {
             int position = indexToPosition(INDEX_CHATS);
-            if (viewPager.getCurrentPosition() != position) {
+            if (position >= 0 && viewPager.getCurrentPosition() != position) {
                 selectTab(position, true);
                 viewPager.scrollToPosition(position);
             }
@@ -427,6 +427,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                         presentFragment(new CallLogActivity(args));
                     })
                     .add(R.drawable.msg_archive_hide, getString(R.string.HideContactsTab), () -> {
+                        if (com.balgram.ui.BalgramUiController.disableTabInCustomConfig(INDEX_CONTACTS, currentAccount)) {
+                            getParentLayout().rebuildFragments(0);
+                            return;
+                        }
                         getUserConfig().setShowContactsTab(null, false);
                     })
                     .setGravity(Gravity.CENTER_HORIZONTAL)
@@ -437,10 +441,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return true;
         });
         tabs[INDEX_SETTINGS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
-        tabs[INDEX_SETTINGS].setOnLongClickListener(v -> {
-            openSettingsTabOptions(v);
-            return true;
-        });
+        tabs[INDEX_SETTINGS].setOnLongClickListener(v -> com.balgram.ui.BalgramUiController.handleSettingsTabLongPress(
+                this, v, () -> openSettingsTabOptions(v), () -> openAccountSelector(v)
+        ));
         tabs[INDEX_CALLS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createMainNavigationAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -449,11 +452,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_FEED].setOnLongClickListener(v -> {
             ItemOptions.makeOptions(this, v)
                     .add(R.drawable.msg_archive_hide, getString(R.string.HideFeedTab), () -> {
+                        if (com.balgram.ui.BalgramUiController.disableTabInCustomConfig(INDEX_FEED, currentAccount)) {
+                            getParentLayout().rebuildFragments(0);
+                            return;
+                        }
                         ExteraConfig.setShowFeedTab(false);
                         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.feedTabVisibleToggled);
                     })
                     .add(R.drawable.msg_markread, getString(R.string.MarkAllAsRead), () -> {
-                        final FragmentState feedState = fragmentsArr.get(getPositionContacts());
+                        final int feedPos = indexToPosition(INDEX_FEED);
+                        final FragmentState feedState = feedPos >= 0 ? fragmentsArr.get(feedPos) : null;
                         if (feedState != null && feedState.fragment instanceof FeedActivity) {
                             ((FeedActivity) feedState.fragment).markAllRead();
                         } else {
@@ -470,11 +478,24 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return true;
         });
 
+        tabs[INDEX_BALGRAM] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.BALGRAM, R.string.BalgramUiTabBalgram);
+        tabs[INDEX_BALGRAM].setTabLabel(com.balgram.utils.BalgramStrings.get(R.string.BalgramUiTabBalgram));
+        tabs[INDEX_PLUGINS] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.PLUGINS, R.string.BalgramUiTabPlugins);
+        tabs[INDEX_PLUGINS].setTabLabel(com.balgram.utils.BalgramStrings.get(R.string.BalgramUiTabPlugins));
+        tabs[INDEX_ARCHIVE] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.ARCHIVE, R.string.BalgramUiTabArchive);
+        tabs[INDEX_ARCHIVE].setTabLabel(com.balgram.utils.BalgramStrings.get(R.string.BalgramUiTabArchive));
+        tabs[INDEX_SAVED] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.SAVED, R.string.BalgramUiTabSaved);
+        tabs[INDEX_SAVED].setTabLabel(com.balgram.utils.BalgramStrings.get(R.string.BalgramUiTabSaved));
+
         tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
         tabsView.addTabToIgnoreClick(tabs[INDEX_FEED]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_BALGRAM]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_PLUGINS]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_ARCHIVE]);
+        tabsView.addTabToIgnoreClick(tabs[INDEX_SAVED]);
 
         for (int a = 0; a < tabs.length; a++) {
             final int index = a;
@@ -483,12 +504,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                     return;
                 }
 
-                if (index == INDEX_FEED && isFeedTabEnabled() && AndroidUtilities.isTablet()) {
+                if (index == INDEX_FEED && com.balgram.ui.BalgramUiController.isTabVisible(currentAccount, INDEX_FEED) && AndroidUtilities.isTablet()) {
                     FeedActivity.presentFeed(this);
                     return;
                 }
 
                 int position = indexToPosition(index);
+                if (position < 0) {
+                    return;
+                }
                 if (viewPager.getCurrentPosition() == position) {
                     final BaseFragment fragment = getCurrentVisibleFragment();
                     if (fragment instanceof MainTabsActivity.TabFragmentDelegate) {
@@ -502,20 +526,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             });
         }
 
-        int[] tabOrder = {
-                INDEX_CHATS,
-                INDEX_FEED,
-                INDEX_CONTACTS,
-                INDEX_SETTINGS,
-                INDEX_CALLS,
-                INDEX_PROFILE
-        };
+        int[] tabOrder = com.balgram.ui.BalgramUiController.getTabOrderForView(currentAccount);
         for (int index : tabOrder) {
             tabsView.addView(tabs[index]);
-            tabsView.setViewVisible(tabs[index], true, false);
+            tabsView.setViewVisible(tabs[index], com.balgram.ui.BalgramUiController.isTabVisible(currentAccount, index), false);
         }
-        checkUi_contactsOrFeedTabVisible(false);
-        checkUi_callTabVisible(getUserConfig().showCallsTab, false);
+        if (!com.balgram.ui.BalgramUiConfig.getUseCustomBottomTabs()) {
+            checkUi_contactsOrFeedTabVisible(false);
+            checkUi_callTabVisible(getUserConfig().showCallsTab, false);
+        }
 
         selectTab(viewPager.getCurrentPosition(), false);
 
@@ -581,7 +600,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else {
             tabs[INDEX_CHATS].setCounter(null, false, animated);
         }
-        if (tabs[INDEX_FEED] != null && isFeedTabEnabled()) {
+        if (tabs[INDEX_FEED] != null && com.balgram.ui.BalgramUiController.isTabVisible(currentAccount, INDEX_FEED)) {
             final int feedUnreadCount = FeedController.getInstance(currentAccount).getUnreadCount();
             tabs[INDEX_FEED].setCounter(feedUnreadCount > 0 ? LocaleController.formatNumber(feedUnreadCount, ',') : null, false, animated);
         }
@@ -593,6 +612,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         o.add(R.drawable.menu_call_create, getString(R.string.GroupCallCreate2), () -> CallLogActivity.openCreateCall(this));
         if (getUserConfig().showCallsTab) {
             o.add(R.drawable.msg_archive_hide, getString(R.string.HideCallTab), () -> {
+                if (com.balgram.ui.BalgramUiController.disableTabInCustomConfig(INDEX_CALLS, currentAccount)) {
+                    getParentLayout().rebuildFragments(0);
+                    return;
+                }
                 getUserConfig().setShowCallsTab(false);
                 checkUi_callTabVisible(false, true);
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.callTabsVisibleToggled);
@@ -847,13 +870,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         if (viewPager != null) {
             final int currentPosition = viewPager.getCurrentPosition();
-            if (currentPosition != getPositionCallsOrSettings() && dropCallsFragmentAfterPageScroll) {
-                dropFragmentAtPosition(getPositionCallsOrSettings());
+            final int callsOrSettingsPos = getPositionCallsOrSettings();
+            if (callsOrSettingsPos >= 0 && currentPosition != callsOrSettingsPos && dropCallsFragmentAfterPageScroll) {
+                dropFragmentAtPosition(callsOrSettingsPos);
                 dropCallsFragmentAfterPageScroll = false;
             }
-            if (currentPosition != getPositionProfile()) {
-                dropFragmentAtPosition(getPositionProfile());
+            final int profilePos = getPositionProfile();
+            if (profilePos >= 0 && currentPosition != profilePos) {
+                dropFragmentAtPosition(profilePos);
             }
+            checkUi_tabsPosition();
+            checkUi_fadeView();
         }
 
         final BaseFragment currentFragment = getCurrentVisibleFragment();
@@ -887,12 +914,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected int getStartPosition() {
-        return getPositionChats();
+        return Math.max(0, getPositionChats());
     }
 
     @Override
     protected boolean canScrollToPage(int position) {
-        return !AndroidUtilities.isTablet() || !isFeedTabEnabled() || position != getPositionContacts();
+        return !AndroidUtilities.isTablet() || indexToPosition(INDEX_FEED) != position;
     }
 
     private DialogsActivity dialogsActivity;
@@ -952,22 +979,31 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected BaseFragment createBaseFragmentAt(int position) {
-        if (position == getPositionContacts() && isFeedTabEnabled()) {
-            Bundle args = new Bundle();
-            args.putBoolean("hasMainTabs", isBottomTabsEnabled());
-            FeedActivity activity = prepareTabFragment(new FeedActivity(args));
-            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
-            return activity;
-        } else if (position == getPositionContacts() && getUserConfig().showContactsTab) {
-            Bundle args = new Bundle();
-            args.putBoolean("needPhonebook", true);
-            args.putBoolean("needFinishFragment", false);
-            args.putBoolean("hasMainTabs", isBottomTabsEnabled());
-            ContactsActivity activity = prepareTabFragment(new ContactsActivity(args));
-            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
-            return activity;
-        } else if (position == getPositionCallsOrSettings()) {
-            if (getUserConfig().showCallsTab) {
+        final com.balgram.ui.BalgramUiController.BalgramMainTab tab = com.balgram.ui.BalgramUiController.getTabAtPosition(currentAccount, position);
+        if (tab == null) {
+            return null;
+        }
+        switch (tab) {
+            case CHATS:
+                dialogsActivity = createDialogsActivity(arguments);
+                return dialogsActivity;
+            case FEED: {
+                Bundle args = new Bundle();
+                args.putBoolean("hasMainTabs", isBottomTabsEnabled());
+                FeedActivity activity = prepareTabFragment(new FeedActivity(args));
+                activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
+                return activity;
+            }
+            case CONTACTS: {
+                Bundle args = new Bundle();
+                args.putBoolean("needPhonebook", true);
+                args.putBoolean("needFinishFragment", false);
+                args.putBoolean("hasMainTabs", isBottomTabsEnabled());
+                ContactsActivity activity = prepareTabFragment(new ContactsActivity(args));
+                activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
+                return activity;
+            }
+            case CALLS: {
                 Bundle args = new Bundle();
                 args.putBoolean("needFinishFragment", false);
                 args.putBoolean("hasMainTabs", isBottomTabsEnabled());
@@ -975,25 +1011,27 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
                 return activity;
             }
-            Bundle args = new Bundle();
-            args.putBoolean("hasMainTabs", isBottomTabsEnabled());
-            SettingsActivity activity = prepareTabFragment(new SettingsActivity(args));
-            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
-            return activity;
-        } else if (position == getPositionChats()) {
-            dialogsActivity = createDialogsActivity(arguments);
-            return dialogsActivity;
-        } else if (position == getPositionProfile()) {
-            Bundle args = new Bundle();
-            args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
-            args.putBoolean("my_profile", true);
-            // args.putBoolean("expandPhoto", true);
-            args.putBoolean("hasMainTabs", isBottomTabsEnabled());
-            ProfileActivity activity = prepareTabFragment(new ProfileActivity(args));
-            activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
-            return activity;
+            case SETTINGS: {
+                Bundle args = new Bundle();
+                args.putBoolean("hasMainTabs", isBottomTabsEnabled());
+                SettingsActivity activity = prepareTabFragment(new SettingsActivity(args));
+                activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
+                return activity;
+            }
+            case PROFILE: {
+                Bundle args = new Bundle();
+                args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                args.putBoolean("my_profile", true);
+                args.putBoolean("hasMainTabs", isBottomTabsEnabled());
+                ProfileActivity activity = prepareTabFragment(new ProfileActivity(args));
+                activity.setMainTabsActivityController(new MainTabsActivityControllerImpl(position));
+                return activity;
+            }
+            default: {
+                BaseFragment custom = com.balgram.ui.BalgramUiController.createCustomTabFragment(tab, currentAccount, isBottomTabsEnabled());
+                return custom != null ? prepareTabFragment(custom) : null;
+            }
         }
-        return null;
     }
 
     public DialogsActivity getDialogsActivity() {
@@ -1007,14 +1045,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     public void selectTab(int position, boolean animated) {
         for (int a = 0; a < tabs.length; a++) {
             GlassTabView tab = tabs[a];
-            tab.setSelected(indexToPosition(a) == position, animated);
+            if (tab == null) continue;
+            final int tabPos = indexToPosition(a);
+            tab.setSelected(tabPos >= 0 && tabPos == position, animated);
         }
     }
 
     public void setGestureSelectedOverride(float animatedPosition, boolean allow) {
         for (int index = 0; index < tabs.length; index++) {
+            if (tabs[index] == null) continue;
             final int position = indexToPosition(index);
-            final float visibility = Math.max(0, 1f - Math.abs(position - animatedPosition));
+            final float visibility = position >= 0 ? Math.max(0, 1f - Math.abs(position - animatedPosition)) : 0f;
             tabs[index].setGestureSelectedOverride(visibility, allow);
         }
         tabsView.invalidate();
@@ -1126,6 +1167,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private int navigationBarHeight;
     private int insetLeft;
     private int insetRight;
+    private boolean imeVisible;
+
+    private boolean isSavedTabKeyboardOpen() {
+        return imeVisible && viewPager != null && com.balgram.ui.BalgramUiController.isSavedTabAtPosition(currentAccount, viewPager.getCurrentPosition());
+    }
 
     private boolean isBottomTabsEnabled() {
         return BottomNavigationBar.visible();
@@ -1142,6 +1188,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         insetLeft = systemInsets.left;
         insetRight = systemInsets.right;
+        imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
 
         navigationBarHeight = systemInsets.bottom;
         final boolean isUpdateLayoutVisible = updateLayoutWrapper.isUpdateLayoutVisible();
@@ -1218,6 +1265,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         } else if (id == NotificationCenter.needSetDayNightTheme) {
             clearAllHiddenFragments();
         } else if (id == NotificationCenter.callTabsVisibleToggled) {
+            if (com.balgram.ui.BalgramUiConfig.getUseCustomBottomTabs()) {
+                return;
+            }
             final boolean callTabsVisible = getUserConfig().showCallsTab;
             checkUi_callTabVisible(callTabsVisible, true);
             if (viewPager != null && viewPager.getCurrentPosition() == getPositionCallsOrSettings()) {
@@ -1228,6 +1278,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 dropFragmentAtPosition(getPositionCallsOrSettings());
             }
         } else if (id == NotificationCenter.contactsTabVisibleToggled) {
+            if (com.balgram.ui.BalgramUiConfig.getUseCustomBottomTabs()) {
+                return;
+            }
             final boolean contactsTabVisible = getUserConfig().showContactsTab;
             checkUi_contactsOrFeedTabVisible(true);
 
@@ -1256,6 +1309,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 selectTab(newPosition, false);
             }
         } else if (id == NotificationCenter.feedTabVisibleToggled) {
+            if (com.balgram.ui.BalgramUiConfig.getUseCustomBottomTabs()) {
+                return;
+            }
             checkUi_contactsOrFeedTabVisible(true);
             checkUnreadCount(false);
 
@@ -1361,14 +1417,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return;
         }
 
-        if (!isBottomTabsEnabled()) {
+        if (!isBottomTabsEnabled() || isSavedTabKeyboardOpen()) {
             fadeView.setAlpha(0f);
             fadeView.setVisibility(View.GONE);
             return;
         }
 
         final float animatedPosition = viewPager.getPositionAnimated();
-        final float isProfile = 1f - MathUtils.clamp(Math.abs(getPositionProfile() - animatedPosition), 0, 1);
+        final int profilePos = getPositionProfile();
+        final float isProfile = profilePos >= 0 ? 1f - MathUtils.clamp(Math.abs(profilePos - animatedPosition), 0, 1) : 0f;
         final float hide = 1f - AndroidUtilities.getNavigationBarThirdButtonsFactor(0, 1f, navigationBarHeight);
         float alpha = (1f - isProfile * hide) * animatorTabsVisible.getAlphaValue();
         if (tabletLayout) {
@@ -1385,7 +1442,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return;
         }
 
-        if (!isBottomTabsEnabled()) {
+        if (!isBottomTabsEnabled() || isSavedTabKeyboardOpen()) {
             tabsView.setClickable(false);
             tabsView.setEnabled(false);
             tabsView.setAlpha(0f);
@@ -1512,6 +1569,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (accountSwitchHintShown) return;
         if (isDrawerAccountPreview()) return;
         if (!isBottomTabsEnabled()) return;
+        if (!com.balgram.ui.BalgramUiController.isTabVisible(currentAccount, INDEX_PROFILE)) return;
 
         if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {
             AndroidUtilities.runOnUIThread(() -> {

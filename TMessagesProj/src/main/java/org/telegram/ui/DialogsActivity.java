@@ -3758,7 +3758,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
                 @Override
                 protected void onDefaultTabMoved() {
-                    if (!getMessagesController().premiumFeaturesBlocked()) {
+                    if (!getMessagesController().premiumFeaturesBlocked() && !com.balgram.ui.BalgramUiController.shouldHidePremium()) {
                         try {
                             performHapticFeedback(VibratorUtils.getType(HapticFeedbackConstants.KEYBOARD_PRESS), HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                         } catch (Exception ignore) {}
@@ -5380,7 +5380,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 } catch (Exception ignored) {}
                 if (dialogId == UserConfig.getInstance(currentAccount).getClientUserId()) {
                     if (!storiesEnabled) {
-                        if (dialogStoriesCell != null) {
+                        if (dialogStoriesCell != null && !com.balgram.ui.BalgramUiController.shouldHidePremium()) {
                             dialogStoriesCell.showPremiumHint();
                         }
                         return;
@@ -6585,6 +6585,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         final boolean isVisible = !isInPreviewMode()
+            && !com.balgram.ui.BalgramUiController.shouldHidePremium()
+            && !com.balgram.ui.BalgramUiController.shouldHideGiftButtons()
             && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT
             && getGiftAuctionsController().hasActiveAuctions()
             && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment())
@@ -14033,6 +14035,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         io.addGap();
         MainMenuHelper.addConfiguredItemOptions(io, mainMenuContext);
+        com.balgram.ui.BalgramUiController.appendDialogsMenuItems(io, this, currentAccount, this::openArchivedChatsFromMainMenu);
 
         if (ApplicationLoader.applicationLoaderInstance != null) {
             ApplicationLoader.applicationLoaderInstance.addItemOptions(io);

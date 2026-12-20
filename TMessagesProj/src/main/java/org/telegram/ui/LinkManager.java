@@ -1430,7 +1430,7 @@ public class LinkManager {
     }
 
     private boolean handleAiStyle(String slug) {
-        if (TextUtils.isEmpty(slug) || !ExteraConfig.getTelegramAiEditor()) return false;
+        if (TextUtils.isEmpty(slug) || !ExteraConfig.getTelegramAiEditor() || com.balgram.ui.BalgramUiController.shouldHideAiEditor()) return false;
         final TL_aicompose.getTone req = new TL_aicompose.getTone();
         final TL_aicompose.inputAiComposeToneSlug input = new TL_aicompose.inputAiComposeToneSlug();
         input.slug = slug;

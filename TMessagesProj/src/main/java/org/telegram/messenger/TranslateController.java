@@ -142,6 +142,7 @@ public class TranslateController extends BaseController {
 
     public static boolean isSummarizable(MessageObject messageObject) {
         return (
+            !com.balgram.ui.BalgramUiController.shouldHideAiSummaries() &&
             ExteraConfig.getTelegramAiSummaries() &&
             messageObject != null &&
             messageObject.messageOwner != null &&

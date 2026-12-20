@@ -1,0 +1,585 @@
+package com.balgram.ui
+
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import com.balgram.utils.BalgramStrings
+import com.exteragram.messenger.disableGreetingSticker
+import com.exteragram.messenger.hideAllChats
+import com.exteragram.messenger.hideArchiveFolder
+import com.exteragram.messenger.hideDialogsSearchBar
+import com.exteragram.messenger.hideFloatingButton
+import com.exteragram.messenger.hideNavigationBarLabels
+import com.exteragram.messenger.hideStories
+import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.preferences.SwitchGroup
+import com.exteragram.messenger.telegramAiEditor
+import com.exteragram.messenger.telegramAiInstantViewSummaries
+import com.exteragram.messenger.telegramAiSummaries
+import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.MessagesController
+import org.telegram.messenger.NotificationCenter
+import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.AlertDialog
+import org.telegram.ui.Cells.CheckBoxCell
+import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.LayoutHelper
+import org.telegram.ui.Components.UItem
+import org.telegram.ui.Components.UniversalAdapter
+import java.util.ArrayList
+
+class InterfacePreferencesActivity : BasePreferencesActivity() {
+
+    enum class Item {
+        BOTTOM_TABS,
+        SETTINGS_LONG_PRESS,
+        HIDE_TAB_LABELS,
+        HIDE_BOTTOM_BAR,
+
+        DIALOGS_MENU,
+        HIDE_STORIES,
+        HIDE_SEARCH_BAR,
+        HIDE_FAB,
+        HIDE_ALL_CHATS,
+        HIDE_ARCHIVE,
+
+        HIDE_GREETING_STICKER,
+        HIDE_EMPTY_GROUP_STICKERS,
+        HIDE_CALLS,
+        HIDE_GIFTS,
+        HIDE_SIMILAR_CHANNELS,
+
+        HIDE_AI,
+        HIDE_AI_EDITOR,
+        HIDE_AI_SUMMARIES,
+        HIDE_AI_IV_SUMMARIES,
+
+        PREMIUM_ELEMENTS,
+        HIDE_EMOJI_STATUSES,
+        DISABLE_ANIMATED_AVATARS,
+        HIDE_STAR_REACTION,
+        DISABLE_STICKER_EFFECTS,
+        HIDE_BOOST_COUNTER,
+
+        HIDE_PREMIUM,
+        HIDE_SETTINGS_ITEMS;
+
+        val id: Int = ordinal + 1
+    }
+
+    private val aiGroup by lazy {
+        SwitchGroup(
+            fragment = this,
+            id = Item.HIDE_AI.id,
+            title = BalgramStrings.get(R.string.BalgramUiHideAiGroup),
+            searchable = false,
+        ).apply {
+            onChanged {
+                parentLayout?.rebuildFragments(0)
+            }
+            add(
+                enum = Item.HIDE_AI_EDITOR,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideAiEditor },
+                setter = {
+                    BalgramUiConfig.hideAiEditor = it
+                    telegramAiEditor = !it
+                },
+                text = BalgramStrings.get(R.string.BalgramUiAiEditor),
+            )
+            add(
+                enum = Item.HIDE_AI_SUMMARIES,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideAiSummaries },
+                setter = {
+                    BalgramUiConfig.hideAiSummaries = it
+                    telegramAiSummaries = !it
+                },
+                text = BalgramStrings.get(R.string.BalgramUiAiSummaries),
+            )
+            add(
+                enum = Item.HIDE_AI_IV_SUMMARIES,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideAiInstantViewSummaries },
+                setter = {
+                    BalgramUiConfig.hideAiInstantViewSummaries = it
+                    telegramAiInstantViewSummaries = !it
+                },
+                text = BalgramStrings.get(R.string.BalgramUiAiInstantViewSummaries),
+            )
+        }
+    }
+
+    private val premiumElementsGroup by lazy {
+        SwitchGroup(
+            fragment = this,
+            id = Item.PREMIUM_ELEMENTS.id,
+            title = BalgramStrings.get(R.string.BalgramUiPremiumElements),
+            searchable = false,
+        ).apply {
+            onChanged {
+                notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+                parentLayout?.rebuildFragments(0)
+            }
+            add(
+                enum = Item.HIDE_EMOJI_STATUSES,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideEmojiStatuses },
+                setter = { BalgramUiConfig.hideEmojiStatuses = it },
+                text = BalgramStrings.get(R.string.BalgramUiHideEmojiStatuses),
+            )
+            add(
+                enum = Item.DISABLE_ANIMATED_AVATARS,
+                textRes = 0,
+                getter = { BalgramUiConfig.disableAnimatedAvatars },
+                setter = { BalgramUiConfig.disableAnimatedAvatars = it },
+                text = BalgramStrings.get(R.string.BalgramUiDisableAnimatedAvatars),
+            )
+            add(
+                enum = Item.HIDE_STAR_REACTION,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideStarReaction },
+                setter = { BalgramUiConfig.hideStarReaction = it },
+                text = BalgramStrings.get(R.string.BalgramUiHideStarReaction),
+            )
+            add(
+                enum = Item.DISABLE_STICKER_EFFECTS,
+                textRes = 0,
+                getter = { BalgramUiConfig.disableStickerEffects },
+                setter = { BalgramUiConfig.disableStickerEffects = it },
+                text = BalgramStrings.get(R.string.BalgramUiDisableStickerEffects),
+            )
+            add(
+                enum = Item.HIDE_BOOST_COUNTER,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideBoostCounter },
+                setter = { BalgramUiConfig.hideBoostCounter = it },
+                text = BalgramStrings.get(R.string.BalgramUiHideBoostCounter),
+            )
+        }
+    }
+
+    override fun getTitle(): String = BalgramStrings.get(R.string.BalgramInterface)
+
+    override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        // Category 1: Bottom navigation bar
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatBottomBar)))
+        items.add(
+            uButton(
+                Item.BOTTOM_TABS.id,
+                BalgramStrings.get(R.string.BalgramUiBottomTabs),
+                value = "${BalgramUiController.getActiveTabsCount(currentAccount)} / ${BalgramUiConfig.MAX_BOTTOM_TABS}",
+            )
+        )
+        items.add(
+            uButton(
+                Item.SETTINGS_LONG_PRESS.id,
+                BalgramStrings.get(R.string.BalgramUiSettingsLongPress),
+                value = getLongPressLabel(BalgramUiConfig.settingsLongPressAction),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_TAB_LABELS.id,
+                BalgramStrings.get(R.string.BalgramUiHideTabLabels),
+                hideNavigationBarLabels,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_BOTTOM_BAR.id,
+                BalgramStrings.get(R.string.BalgramUiHideBottomBar),
+                BalgramUiController.isBottomBarHidden(),
+            )
+        )
+        items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramUiBottomBarInfo)))
+
+        // Category 2: Chat list and header
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatDialogs)))
+        items.add(
+            uButton(
+                Item.DIALOGS_MENU.id,
+                BalgramStrings.get(R.string.BalgramUiDialogsMenu),
+                value = buildDialogsMenuSummary(),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_STORIES.id,
+                BalgramStrings.get(R.string.BalgramUiHideStories),
+                hideStories,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_SEARCH_BAR.id,
+                BalgramStrings.get(R.string.BalgramUiHideSearchBar),
+                hideDialogsSearchBar,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_FAB.id,
+                BalgramStrings.get(R.string.BalgramUiHideFab),
+                hideFloatingButton,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_ALL_CHATS.id,
+                BalgramStrings.get(R.string.BalgramUiHideAllChats),
+                hideAllChats,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_ARCHIVE.id,
+                BalgramStrings.get(R.string.BalgramUiHideArchive),
+                hideArchiveFolder,
+            )
+        )
+        items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramUiDialogsMenuHint)))
+
+        // Category 3: Chats and profiles
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatChats)))
+        items.add(
+            uCheck(
+                Item.HIDE_GREETING_STICKER.id,
+                BalgramStrings.get(R.string.BalgramUiHideGreetingSticker),
+                disableGreetingSticker,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_EMPTY_GROUP_STICKERS.id,
+                BalgramStrings.get(R.string.BalgramUiHideEmptyGroupStickers),
+                BalgramUiConfig.hideEmptyGroupStickers,
+                subtext = BalgramStrings.get(R.string.BalgramUiHideEmptyGroupStickersSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_CALLS.id,
+                BalgramStrings.get(R.string.BalgramUiHideCalls),
+                BalgramUiConfig.hideCallButtons,
+                subtext = BalgramStrings.get(R.string.BalgramUiHideCallsSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_GIFTS.id,
+                BalgramStrings.get(R.string.BalgramUiHideGifts),
+                BalgramUiConfig.hideGiftButtons,
+                subtext = BalgramStrings.get(R.string.BalgramUiHideGiftsSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.HIDE_SIMILAR_CHANNELS.id,
+                BalgramStrings.get(R.string.BalgramUiHideSimilarChannels),
+                BalgramUiConfig.hideSimilarChannels,
+            )
+        )
+        items.add(UItem.asShadow(null))
+
+        // Category 4: AI, Premium and extra items
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatClutter)))
+        aiGroup.fill(items)
+        premiumElementsGroup.fill(items)
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiHideSettingsSectionsHeader)))
+        items.add(
+            uCheck(
+                Item.HIDE_PREMIUM.id,
+                BalgramStrings.get(R.string.BalgramUiHidePremiumAndStars),
+                BalgramUiConfig.hidePremiumAndStars,
+                subtext = BalgramStrings.get(R.string.BalgramUiHidePremiumAndStarsSub),
+            )
+        )
+        items.add(
+            uButton(
+                Item.HIDE_SETTINGS_ITEMS.id,
+                BalgramStrings.get(R.string.BalgramUiHideSettingsItems),
+                subtext = BalgramStrings.get(R.string.BalgramUiHideSettingsItemsSub),
+                value = buildHiddenSettingsSummary(),
+            )
+        )
+        items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramUiClutterInfo)))
+    }
+
+    override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (item.id <= 0 || item.id > Item.entries.size) return
+        when (Item.entries[item.id - 1]) {
+            Item.BOTTOM_TABS -> showBottomTabsDialog()
+            Item.SETTINGS_LONG_PRESS -> showSettingsLongPressDialog(item)
+            Item.HIDE_TAB_LABELS -> {
+                toggleBooleanSettingAndRefresh(item) { hideNavigationBarLabels = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.HIDE_BOTTOM_BAR -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramUiController.setBottomBarHidden(it) }
+                parentLayout?.rebuildFragments(0)
+            }
+
+            Item.DIALOGS_MENU -> showDialogsMenuDialog()
+            Item.HIDE_STORIES -> {
+                toggleBooleanSettingAndRefresh(item) { hideStories = it }
+                notificationCenter.postNotificationName(NotificationCenter.storiesEnabledUpdate)
+            }
+            Item.HIDE_SEARCH_BAR -> {
+                toggleBooleanSettingAndRefresh(item) { hideDialogsSearchBar = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.HIDE_FAB -> {
+                toggleBooleanSettingAndRefresh(item) { hideFloatingButton = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.HIDE_ALL_CHATS -> {
+                toggleBooleanSettingAndRefresh(item) { hideAllChats = it }
+                notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)
+                notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+            }
+            Item.HIDE_ARCHIVE -> {
+                toggleBooleanSettingAndRefresh(item) { hideArchiveFolder = it }
+                MessagesController.getInstance(currentAccount).checkArchiveFolder()
+            }
+
+            Item.HIDE_GREETING_STICKER -> {
+                toggleBooleanSettingAndRefresh(item) { disableGreetingSticker = it }
+            }
+            Item.HIDE_EMPTY_GROUP_STICKERS -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hideEmptyGroupStickers = it }
+            }
+            Item.HIDE_CALLS -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hideCallButtons = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.HIDE_GIFTS -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hideGiftButtons = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.HIDE_SIMILAR_CHANNELS -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hideSimilarChannels = it }
+                parentLayout?.rebuildFragments(0)
+            }
+
+            Item.HIDE_AI,
+            Item.HIDE_AI_EDITOR,
+            Item.HIDE_AI_SUMMARIES,
+            Item.HIDE_AI_IV_SUMMARIES -> aiGroup.onClick(item)
+
+            Item.PREMIUM_ELEMENTS,
+            Item.HIDE_EMOJI_STATUSES,
+            Item.DISABLE_ANIMATED_AVATARS,
+            Item.HIDE_STAR_REACTION,
+            Item.DISABLE_STICKER_EFFECTS,
+            Item.HIDE_BOOST_COUNTER -> premiumElementsGroup.onClick(item)
+
+            Item.HIDE_PREMIUM -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hidePremiumAndStars = it }
+                notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.HIDE_SETTINGS_ITEMS -> showHiddenSettingsItemsDialog()
+        }
+    }
+
+    private fun showBottomTabsDialog() {
+        val ctx = context ?: return
+        val selectable = BalgramUiController.getSelectableTabs()
+        val selected = LinkedHashSet(BalgramUiController.getActiveTabs(currentAccount))
+
+        val listContainer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4f), 0, dp(4f))
+        }
+
+        for ((index, tab) in selectable.withIndex()) {
+            val cell = CheckBoxCell(ctx, 1, resourceProvider).apply {
+                setText(
+                    BalgramStrings.get(tab.labelRes),
+                    "",
+                    selected.contains(tab),
+                    index != selectable.lastIndex,
+                )
+                setPadding(dp(20f), 0, dp(20f), 0)
+                if (tab == BalgramUiController.BalgramMainTab.CHATS) {
+                    isEnabled = false
+                    alpha = 0.6f
+                }
+                setOnClickListener {
+                    if (tab == BalgramUiController.BalgramMainTab.CHATS) {
+                        BulletinFactory.of(this@InterfacePreferencesActivity)
+                            .createErrorBulletin(BalgramStrings.get(R.string.BalgramUiBottomTabsChatsRequired))
+                            .show()
+                        return@setOnClickListener
+                    }
+                    if (selected.contains(tab)) {
+                        selected.remove(tab)
+                        setChecked(false, true)
+                    } else {
+                        if (selected.size >= BalgramUiConfig.MAX_BOTTOM_TABS) {
+                            BulletinFactory.of(this@InterfacePreferencesActivity)
+                                .createErrorBulletin(BalgramStrings.get(R.string.BalgramUiBottomTabsLimit))
+                                .show()
+                            return@setOnClickListener
+                        }
+                        selected.add(tab)
+                        setChecked(true, true)
+                    }
+                }
+            }
+            listContainer.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48))
+        }
+
+        val scrollView = ScrollView(ctx).apply {
+            addView(listContainer)
+        }
+
+        val builder = AlertDialog.Builder(ctx, resourceProvider).apply {
+            setTitle(BalgramStrings.get(R.string.BalgramUiBottomTabs))
+            setMessage(BalgramStrings.get(R.string.BalgramUiBottomTabsInfo))
+            setView(scrollView)
+            setNegativeButton(BalgramStrings.get(R.string.TgWsProxyCancel), null)
+            setPositiveButton(BalgramStrings.get(R.string.BalgramUiApply)) { _, _ ->
+                BalgramUiController.saveCustomTabs(selected.toList(), currentAccount)
+                listView.adapter?.update(true)
+                parentLayout?.rebuildFragments(0)
+            }
+        }
+        showDialog(builder.create())
+    }
+
+    private fun showSettingsLongPressDialog(item: UItem) {
+        val options = arrayOf<CharSequence>(
+            BalgramStrings.get(R.string.BalgramUiLongPressDefault),
+            BalgramStrings.get(R.string.BalgramUiLongPressBalgram),
+            BalgramStrings.get(R.string.BalgramUiLongPressGhost),
+            BalgramStrings.get(R.string.BalgramUiLongPressBypass),
+            BalgramStrings.get(R.string.BalgramUiLongPressAccount),
+        )
+        showListDialog(
+            item,
+            options,
+            BalgramStrings.get(R.string.BalgramUiSettingsLongPress),
+            BalgramUiConfig.settingsLongPressAction,
+        ) { selected ->
+            BalgramUiConfig.settingsLongPressAction = selected
+            listView.adapter?.update(true)
+        }
+    }
+
+    private fun showDialogsMenuDialog() {
+        val labels = arrayOf(
+            BalgramStrings.get(R.string.BalgramUiMenuItemBalgram),
+            BalgramStrings.get(R.string.BalgramUiMenuItemBypass),
+            BalgramStrings.get(R.string.BalgramUiMenuItemGhost),
+            BalgramStrings.get(R.string.BalgramUiMenuItemArchive),
+            BalgramStrings.get(R.string.BalgramUiMenuItemMarkAllRead),
+        )
+        val states = booleanArrayOf(
+            BalgramUiConfig.dialogsMenuBalgram,
+            BalgramUiConfig.dialogsMenuBypass,
+            BalgramUiConfig.dialogsMenuGhost,
+            BalgramUiConfig.dialogsMenuArchive,
+            BalgramUiConfig.dialogsMenuMarkAllRead,
+        )
+        showMultiCheckDialog(BalgramStrings.get(R.string.BalgramUiDialogsMenu), labels, states) { updated ->
+            BalgramUiConfig.dialogsMenuBalgram = updated[0]
+            BalgramUiConfig.dialogsMenuBypass = updated[1]
+            BalgramUiConfig.dialogsMenuGhost = updated[2]
+            BalgramUiConfig.dialogsMenuArchive = updated[3]
+            BalgramUiConfig.dialogsMenuMarkAllRead = updated[4]
+            listView.adapter?.update(true)
+        }
+    }
+
+    private fun showHiddenSettingsItemsDialog() {
+        val labels = arrayOf(
+            BalgramStrings.get(R.string.BalgramUiSettingsAskQuestion),
+            BalgramStrings.get(R.string.BalgramUiSettingsFaq),
+            BalgramStrings.get(R.string.BalgramUiSettingsFeatures),
+            BalgramStrings.get(R.string.BalgramUiSettingsPolicy),
+        )
+        val states = booleanArrayOf(
+            BalgramUiConfig.hideSettingsAskQuestion,
+            BalgramUiConfig.hideSettingsFaq,
+            BalgramUiConfig.hideSettingsFeatures,
+            BalgramUiConfig.hideSettingsPrivacyPolicy,
+        )
+        showMultiCheckDialog(BalgramStrings.get(R.string.BalgramUiHideSettingsItems), labels, states) { updated ->
+            BalgramUiConfig.hideSettingsAskQuestion = updated[0]
+            BalgramUiConfig.hideSettingsFaq = updated[1]
+            BalgramUiConfig.hideSettingsFeatures = updated[2]
+            BalgramUiConfig.hideSettingsPrivacyPolicy = updated[3]
+            listView.adapter?.update(true)
+            parentLayout?.rebuildFragments(0)
+        }
+    }
+
+    private fun showMultiCheckDialog(
+        title: String,
+        labels: Array<String>,
+        states: BooleanArray,
+        onApply: (BooleanArray) -> Unit,
+    ) {
+        val ctx = context ?: return
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4f), 0, dp(4f))
+        }
+        val copy = states.copyOf()
+        for (i in labels.indices) {
+            val cell = CheckBoxCell(ctx, 1, resourceProvider).apply {
+                setText(labels[i], "", copy[i], i != labels.lastIndex)
+                setPadding(dp(20f), 0, dp(20f), 0)
+                setOnClickListener {
+                    copy[i] = !copy[i]
+                    setChecked(copy[i], true)
+                }
+            }
+            container.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48))
+        }
+        val scroll = ScrollView(ctx).apply {
+            addView(container)
+        }
+        val builder = AlertDialog.Builder(ctx, resourceProvider).apply {
+            setTitle(title)
+            setView(scroll)
+            setNegativeButton(BalgramStrings.get(R.string.TgWsProxyCancel), null)
+            setPositiveButton(BalgramStrings.get(R.string.BalgramUiApply)) { _, _ ->
+                onApply(copy)
+            }
+        }
+        showDialog(builder.create())
+    }
+
+    private fun getLongPressLabel(action: Int): String = when (action) {
+        BalgramUiConfig.LONG_PRESS_BALGRAM -> BalgramStrings.get(R.string.BalgramUiLongPressBalgram)
+        BalgramUiConfig.LONG_PRESS_GHOST -> BalgramStrings.get(R.string.BalgramUiLongPressGhost)
+        BalgramUiConfig.LONG_PRESS_BYPASS -> BalgramStrings.get(R.string.BalgramUiLongPressBypass)
+        BalgramUiConfig.LONG_PRESS_ACCOUNT -> BalgramStrings.get(R.string.BalgramUiLongPressAccount)
+        else -> BalgramStrings.get(R.string.BalgramUiLongPressDefault)
+    }
+
+    private fun buildDialogsMenuSummary(): String {
+        var count = 0
+        if (BalgramUiConfig.dialogsMenuBalgram) count++
+        if (BalgramUiConfig.dialogsMenuBypass) count++
+        if (BalgramUiConfig.dialogsMenuGhost) count++
+        if (BalgramUiConfig.dialogsMenuArchive) count++
+        if (BalgramUiConfig.dialogsMenuMarkAllRead) count++
+        return if (count == 0) BalgramStrings.get(R.string.BalgramUiStateOff) else "$count / 5"
+    }
+
+    private fun buildHiddenSettingsSummary(): String {
+        var count = 0
+        if (BalgramUiConfig.hideSettingsAskQuestion) count++
+        if (BalgramUiConfig.hideSettingsFaq) count++
+        if (BalgramUiConfig.hideSettingsFeatures) count++
+        if (BalgramUiConfig.hideSettingsPrivacyPolicy) count++
+        return if (count == 0) BalgramStrings.get(R.string.BalgramUiStateOff) else "$count / 4"
+    }
+}

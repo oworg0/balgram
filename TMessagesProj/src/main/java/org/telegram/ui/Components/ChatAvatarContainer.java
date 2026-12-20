@@ -1040,7 +1040,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         rightDrawableIsScam = scam || fake;
         titleTextView.setRightDrawableTopPadding(0);
 
-        boolean hasStatus = DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0;
+        boolean hasStatus = !com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0;
 
         java.util.ArrayList<Drawable> statusIcons = new java.util.ArrayList<>();
 
@@ -1081,7 +1081,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             if (!statusIcons.isEmpty()) {
                 drawable2 = statusIcons.get(0);
             }
-        } else if (premium) {
+        } else if (premium && !com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses()) {
             if (badge != null) {
                 drawable1 = emojiStatusDrawable2;
                 statusIcons.remove(statusIcons.size() - 1);
