@@ -3,6 +3,7 @@ package com.balgram.preferences
 import android.content.Context
 import android.view.View
 import android.widget.FrameLayout
+import com.balgram.premium.LocalPremiumPreferencesActivity
 import com.balgram.privacy.PrivacyPreferencesActivity
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.proxy.TgWsProxyPreferencesActivity
@@ -38,6 +39,7 @@ class BalgramPreferencesActivity :
         BYPASS,
         PRIVACY,
         INTERFACE,
+        LOCAL_PREMIUM,
         PLUGINS,
         EXTERA,
         BALGRAM_INFO;
@@ -164,6 +166,15 @@ class BalgramPreferencesActivity :
                 BalgramStrings.get(R.string.BalgramInterfaceSub),
             )
         )
+        items.add(
+            BalgramMenuCardCell.Factory.of(
+                Item.LOCAL_PREMIUM.id,
+                R.drawable.msg_settings_premium,
+                0xFF9C6BFF.toInt(),
+                BalgramStrings.get(R.string.BalgramLocalPremium),
+                BalgramStrings.get(R.string.BalgramLocalPremiumSub),
+            )
+        )
         if (PluginsController.isPluginEngineSupported()) {
             items.add(
                 BalgramMenuCardCell.Factory.of(
@@ -207,6 +218,7 @@ class BalgramPreferencesActivity :
             Item.BYPASS.id -> presentFragment(TgWsProxyPreferencesActivity())
             Item.PRIVACY.id -> presentFragment(PrivacyPreferencesActivity())
             Item.INTERFACE.id -> presentFragment(InterfacePreferencesActivity())
+            Item.LOCAL_PREMIUM.id -> presentFragment(LocalPremiumPreferencesActivity())
             Item.PLUGINS.id -> presentFragment(PluginsActivity())
             Item.EXTERA.id -> presentFragment(OtherPreferencesActivity())
             Item.BALGRAM_INFO.id -> presentFragment(BalgramInfoPreferencesActivity())

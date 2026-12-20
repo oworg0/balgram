@@ -614,7 +614,7 @@ public class DrawerAccountPickerView extends FrameLayout {
 
             var statusColor = Theme.getColor(COLOR_KEY_STATUS);
             var emojiStatusId = DialogObject.getEmojiStatusDocumentId(user.emoji_status);
-            var isPremium = MessagesController.getInstance(account).isPremiumUser(user);
+            var isPremium = MessagesController.getInstance(account).isPremiumUser(user) || com.balgram.premium.BalgramPremiumController.shouldShowLocalPremiumBadge(account, user);
             var badge = badgeOverride != null ? badgeOverride : BadgesController.INSTANCE.getBadge(user);
 
             Drawable primaryDrawable = null;

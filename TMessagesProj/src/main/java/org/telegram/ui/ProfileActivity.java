@@ -12381,7 +12381,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 Drawable rightDrawable2 = null;
 
                 boolean hasStatus = !com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses() && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0;
-                boolean isPremium = getMessagesController().isPremiumUser(user);
+                boolean isPremium = getMessagesController().isPremiumUser(user) || com.balgram.premium.BalgramPremiumController.shouldShowLocalPremiumBadge(currentAccount, user);
 
                 ArrayList<Drawable> statusIcons = new ArrayList<>();
 
@@ -12447,7 +12447,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (rightIconIsStatus || rightIconIsPremium) {
                     nameTextView.setRightDrawableOutside(true);
                 }
-                if (user.self && getMessagesController().isPremiumUser(user)) {
+                if (user.self && (getMessagesController().isPremiumUser(user) || com.balgram.premium.BalgramPremiumController.shouldUnlockEmojiStatusPicker(currentAccount))) {
                     nameTextView.setRightDrawableOnClick(v -> {
                         showStatusSelect();
                     });
@@ -17691,7 +17691,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     private void updateEditColorIcon() {
         if (getContext() == null || editColorItem == null) return;
-        if (getUserConfig().isPremium()) {
+        if (getUserConfig().isPremium() || com.balgram.premium.BalgramPremiumController.shouldUnlockPeerColor(currentAccount)) {
             otherItem.showSubItem(edit_color);
             editColorItem.setIcon(R.drawable.menu_profile_colors);
         } else {

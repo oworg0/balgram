@@ -198,7 +198,7 @@ public static VideoAds make(
     private void load() {
         if (loading || loaded) return;
 
-        if (UserConfig.getInstance(currentAccount).isPremium() && MessagesController.getInstance(currentAccount).isSponsoredDisabled()) {
+        if (com.balgram.premium.BalgramPremiumController.shouldHideVideoAds(currentAccount) || UserConfig.getInstance(currentAccount).isPremium() && MessagesController.getInstance(currentAccount).isSponsoredDisabled()) {
             return;
         }
 
@@ -270,7 +270,7 @@ public static VideoAds make(
         if (ads.isEmpty()) return;
         final TLRPC.TL_sponsoredMessage ad = ads.get(0);
 
-        if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
+        if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false) || com.balgram.premium.BalgramPremiumController.shouldHideVideoAds(currentAccount)) {
             logSponsoredShown(ad);
             ads.remove(0);
             first = false;

@@ -740,7 +740,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                 rightDrawable2 = rightIcons.get(0);
             }
         } else {
-            if (currentUser != null && MessagesController.getInstance(currentAccount).isPremiumUser(currentUser) && !MessagesController.getInstance(currentAccount).premiumFeaturesBlocked()) {
+            if (currentUser != null && (MessagesController.getInstance(currentAccount).isPremiumUser(currentUser) || com.balgram.premium.BalgramPremiumController.shouldShowLocalPremiumBadge(currentAccount, currentUser)) && !MessagesController.getInstance(currentAccount).premiumFeaturesBlocked()) {
                 if (premiumDrawable == null) {
                     premiumDrawable = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
                     premiumDrawable = new AnimatedEmojiDrawable.WrapSizeDrawable(premiumDrawable, AndroidUtilities.dp(14), AndroidUtilities.dp(14)) {

@@ -271,6 +271,7 @@ public class UserConfig extends BaseController {
             TLRPC.User oldUser = currentUser;
             currentUser = user;
             clientUserId = user.id;
+            com.balgram.premium.BalgramPremiumController.applyLocalUserOverrides(currentAccount, user, false);
             checkPremiumSelf(oldUser, user);
         }
     }
@@ -383,6 +384,7 @@ public class UserConfig extends BaseController {
             if (currentUser != null) {
                 checkPremiumSelf(null, currentUser);
                 clientUserId = currentUser.id;
+                com.balgram.premium.BalgramPremiumController.applyLocalUserOverrides(currentAccount, currentUser, false);
             }
             configLoaded = true;
         }

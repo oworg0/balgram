@@ -1182,7 +1182,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 ConnectionsManager.getInstance(currentAccount).cancelRequest(sponsoredReqId, true);
                 sponsoredReqId = 0;
             }
-            if (query == null || query.length() < 4 || UserConfig.getInstance(currentAccount).isPremium() && MessagesController.getInstance(currentAccount).isSponsoredDisabled()) {
+            if (query == null || query.length() < 4 || com.balgram.premium.BalgramPremiumController.shouldHideChannelAds(currentAccount) || UserConfig.getInstance(currentAccount).isPremium() && MessagesController.getInstance(currentAccount).isSponsoredDisabled()) {
                 sponsoredQuery = null;
             } else {
                 final TLRPC.TL_contacts_getSponsoredPeers req = new TLRPC.TL_contacts_getSponsoredPeers();
@@ -1199,7 +1199,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                         MessagesController.getInstance(currentAccount).putUsers(r.users, true);
                         MessagesController.getInstance(currentAccount).putChats(r.chats, true);
 
-                        if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
+                        if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false) || com.balgram.premium.BalgramPremiumController.shouldHideChannelAds(currentAccount)) {
                             for (var peer : r.peers) {
                                 seenSponsoredPeer(peer);
                             }

@@ -1255,7 +1255,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                     buttonState.subText = null;
                 }
             } else {
-                buttonState.text = !getUserConfig().isPremium() && !isChannel ? buttonLocked : (selectedEmojiCollectible != null ? buttonCollectible : buttonUnlocked);
+                buttonState.text = !getUserConfig().isPremium() && !com.balgram.premium.BalgramPremiumController.shouldUnlockPeerColor(currentAccount) && !isChannel ? buttonLocked : (selectedEmojiCollectible != null ? buttonCollectible : buttonUnlocked);
                 buttonState.subText = null;
             }
             if (getButtonPage() == this) {
@@ -1845,7 +1845,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
     @Override
     public boolean onBackPressed(boolean invoked) {
-        if (!isChannel && hasUnsavedChanged() && getUserConfig().isPremium()) {
+        if (!isChannel && hasUnsavedChanged() && (getUserConfig().isPremium() || com.balgram.premium.BalgramPremiumController.shouldUnlockPeerColor(currentAccount))) {
             if (invoked) showUnsavedAlert();
             return false;
         }
@@ -1854,7 +1854,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
 
     @Override
     public boolean isSwipeBackEnabled(MotionEvent event) {
-        if (!isChannel && hasUnsavedChanged() && getUserConfig().isPremium()) {
+        if (!isChannel && hasUnsavedChanged() && (getUserConfig().isPremium() || com.balgram.premium.BalgramPremiumController.shouldUnlockPeerColor(currentAccount))) {
             return false;
         }
         return super.isSwipeBackEnabled(event);
@@ -1885,7 +1885,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
         if (isChannel) {
             finishFragment();
         } else {
-            if (!getUserConfig().isPremium()) {
+            if (!getUserConfig().isPremium() && !com.balgram.premium.BalgramPremiumController.shouldUnlockPeerColor(currentAccount)) {
                 showDialog(new PremiumFeatureBottomSheet(PeerColorActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_NAME_COLOR, true));
                 return;
             }
@@ -1952,7 +1952,7 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
     private boolean applyingName, applyingProfile;
     private boolean applying;
     private void apply() {
-        if (applying || !isChannel && !getUserConfig().isPremium()) {
+        if (applying || !isChannel && !getUserConfig().isPremium() && !com.balgram.premium.BalgramPremiumController.shouldUnlockPeerColor(currentAccount)) {
             return;
         }
 
@@ -1996,7 +1996,11 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                         me.color.background_emoji_id = 0;
                     }
                 }
-                getConnectionsManager().sendRequest(req, null);
+                if (getUserConfig().isPremium()) {
+                    getConnectionsManager().sendRequest(req, null);
+                } else {
+                    com.balgram.premium.BalgramPremiumController.saveLocalNameColor(currentAccount, namePage.selectedColor, namePage.selectedEmoji);
+                }
             }
             if (
                     profilePage.selectedColor != UserObject.getProfileColorId(me) ||
@@ -2035,9 +2039,13 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
                     me.profile_color.flags &=~ 2;
                     me.profile_color.background_emoji_id = 0;
                 }
-                getConnectionsManager().sendRequest(req, null);
+                if (getUserConfig().isPremium()) {
+                    getConnectionsManager().sendRequest(req, null);
+                } else {
+                    com.balgram.premium.BalgramPremiumController.saveLocalProfileColor(currentAccount, profilePage.selectedColor, profilePage.selectedEmoji);
+                }
             }
-            if (!eq(me.emoji_status, profilePage.selectedEmojiCollectible) && (profilePage.selectedEmojiCollectible != null || DialogObject.isEmojiStatusCollectible(me.emoji_status))) {
+            if (getUserConfig().isPremium() && !eq(me.emoji_status, profilePage.selectedEmojiCollectible) && (profilePage.selectedEmojiCollectible != null || DialogObject.isEmojiStatusCollectible(me.emoji_status))) {
                 TLRPC.EmojiStatus new_emoji_status = new TLRPC.TL_emojiStatusEmpty();
                 TL_stars.TL_starGiftUnique gift = null;
                 if (profilePage.selectedEmojiCollectible != null) {

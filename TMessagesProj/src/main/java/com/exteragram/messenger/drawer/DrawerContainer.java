@@ -285,7 +285,7 @@ public class DrawerContainer extends FrameLayout implements NotificationCenter.N
 
         var account = UserConfig.selectedAccount;
         var user = UserConfig.getInstance(account).getCurrentUser();
-        if (user == null || !MessagesController.getInstance(account).isPremiumUser(user)) {
+        if (user == null || (!MessagesController.getInstance(account).isPremiumUser(user) && !com.balgram.premium.BalgramPremiumController.shouldUnlockEmojiStatusPicker(account) && !com.balgram.premium.BalgramPremiumController.shouldShowLocalPremiumBadge(account, user))) {
             return;
         }
 

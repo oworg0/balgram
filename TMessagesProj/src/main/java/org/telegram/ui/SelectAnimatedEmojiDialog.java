@@ -2675,7 +2675,8 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                     }
                     boolean lock = false;
                     if (type != TYPE_SET_REPLY_ICON && type != TYPE_SET_REPLY_ICON_BOTTOM && type != TYPE_CHAT_REACTIONS) {
-                        lock = !pack.free && !UserConfig.getInstance(currentAccount).isPremium();
+                        boolean localStatusUnlock = (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP) && com.balgram.premium.BalgramPremiumController.shouldUnlockEmojiStatusPicker(currentAccount);
+                        lock = !pack.free && !UserConfig.getInstance(currentAccount).isPremium() && !localStatusUnlock;
                     }
                     header.setText(pack.set.title, lock);
                 } else {
@@ -2791,8 +2792,9 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
                 if (packIndex >= 0 && packIndex < packs.size()) {
                     EmojiView.EmojiPack pack = packs.get(packIndex);
                     if (pack != null) {
-                        button.set(pack.set.title, !pack.free && !UserConfig.getInstance(currentAccount).isPremium(), pack.installed, e -> {
-                            if (!pack.free && !UserConfig.getInstance(currentAccount).isPremium()) {
+                        boolean localStatusUnlock = (type == TYPE_EMOJI_STATUS || type == TYPE_EMOJI_STATUS_TOP) && com.balgram.premium.BalgramPremiumController.shouldUnlockEmojiStatusPicker(currentAccount);
+                        button.set(pack.set.title, !pack.free && !UserConfig.getInstance(currentAccount).isPremium() && !localStatusUnlock, pack.installed, e -> {
+                            if (!pack.free && !UserConfig.getInstance(currentAccount).isPremium() && !localStatusUnlock) {
                                 BaseFragment fragment = LaunchActivity.getLastFragment();
                                 if (fragment != null) {
                                     fragment.showDialog(new PremiumFeatureBottomSheet(baseFragment, getContext(), currentAccount, PremiumPreviewFragment.PREMIUM_FEATURE_ANIMATED_EMOJI, false));

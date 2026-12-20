@@ -2305,7 +2305,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             return;
         }
         Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
-        final boolean hidden = ExteraConfig.getHideActionBarStatus() || !UserConfig.getInstance(currentAccount).isPremium();
+        final boolean hidden = ExteraConfig.getHideActionBarStatus() || (!UserConfig.getInstance(currentAccount).isPremium() && !com.balgram.premium.BalgramPremiumController.hasLocalStatusOrBadge(currentAccount, user));
         if (hidden) {
             statusDrawable.set((Drawable) null, animated);
             statusDrawable.setParticles(false, animated);
@@ -2313,7 +2313,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
             final boolean isCollectible = user.emoji_status instanceof TLRPC.TL_emojiStatusCollectible;
             statusDrawable.set(emojiStatusId, animated);
             statusDrawable.setParticles(isCollectible, animated);
-        } else if (user != null && MessagesController.getInstance(currentAccount).isPremiumUser(user)) {
+        } else if (user != null && (MessagesController.getInstance(currentAccount).isPremiumUser(user) || com.balgram.premium.BalgramPremiumController.shouldShowLocalPremiumBadge(currentAccount, user))) {
             if (premiumStar == null) {
                 premiumStar = getContext().getResources().getDrawable(R.drawable.msg_premium_liststar).mutate();
                 premiumStar = new AnimatedEmojiDrawable.WrapSizeDrawable(premiumStar, dp(18), dp(18)) {

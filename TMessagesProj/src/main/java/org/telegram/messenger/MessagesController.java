@@ -1638,7 +1638,7 @@ public class MessagesController extends BaseController implements NotificationCe
         if (RemoteUtils.sharedPreferences != null) {
             RemoteUtils.sharedPreferences.registerOnSharedPreferenceChangeListener(hideAdsConfigListener);
         }
-        if (promoDialogType == PROMO_TYPE_PROXY && RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
+        if (promoDialogType == PROMO_TYPE_PROXY && (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false) || com.balgram.premium.BalgramPremiumController.shouldHideChannelAds(currentAccount))) {
             promoDialogId = 0;
             proxyDialogAddress = null;
         }
@@ -2610,6 +2610,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void updateEmojiStatus(long dialogId, TLRPC.EmojiStatus newStatus, TL_stars.StarGift gift) {
+        if (com.balgram.premium.BalgramPremiumController.interceptUpdateEmojiStatus(currentAccount, dialogId, newStatus)) {
+            return;
+        }
         final boolean myself = dialogId == 0 || dialogId == getUserConfig().getClientUserId();
         TLRPC.EmojiStatus new_emoji_status = newStatus;
         if (new_emoji_status instanceof TLRPC.TL_inputEmojiStatusCollectible && gift instanceof TL_stars.TL_starGiftUnique) {
@@ -6990,6 +6993,8 @@ public class MessagesController extends BaseController implements NotificationCe
             if (!fromCache) {
                 users.put(user.id, user);
                 com.balgram.privacy.BalgramPrivacyController.onUserUpdated(currentAccount, user);
+                com.balgram.premium.BalgramPremiumController.captureServerSnapshot(currentAccount, user);
+                com.balgram.premium.BalgramPremiumController.applyLocalUserOverrides(currentAccount, user, false);
                 if (user.id == getUserConfig().getClientUserId()) {
                     getUserConfig().setCurrentUser(user);
                     getUserConfig().saveConfig(true);
@@ -21957,6 +21962,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (com.balgram.premium.BalgramPremiumController.shouldHideChannelAds(currentAccount)) {
+            return null;
+        }
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;
@@ -21976,7 +21984,7 @@ public class MessagesController extends BaseController implements NotificationCe
             if (response instanceof TLRPC.messages_SponsoredMessages) {
                 TLRPC.messages_SponsoredMessages res = (TLRPC.messages_SponsoredMessages) response;
 
-                if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
+                if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false) || com.balgram.premium.BalgramPremiumController.shouldHideChannelAds(currentAccount)) {
                     for (var msg : res.messages) {
                         var viewReq = new TLRPC.TL_messages_viewSponsoredMessage();
                         viewReq.random_id = msg.random_id;

@@ -295,7 +295,7 @@ public class DrawerHeaderView extends FrameLayout {
         }
 
         var emojiStatusId = DialogObject.getEmojiStatusDocumentId(user.emoji_status);
-        var isPremium = MessagesController.getInstance(currentAccount).isPremiumUser(user);
+        var isPremium = MessagesController.getInstance(currentAccount).isPremiumUser(user) || com.balgram.premium.BalgramPremiumController.shouldShowLocalPremiumBadge(currentAccount, user);
         var statusColor = Theme.getColor(COLOR_KEY_STATUS);
         if (emojiStatusId != 0) {
             premiumStatusDrawable.set(emojiStatusId, true);
