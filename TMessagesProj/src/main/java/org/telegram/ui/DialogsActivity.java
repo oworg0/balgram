@@ -8559,6 +8559,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                         DialogsActivity dialogsActivity = new DialogsActivity(args);
                         presentFragment(dialogsActivity);
                     } else {
+                        if (DialogObject.isUserDialog(dialogId) && getMessagesController().dialogs_dict.get(dialogId) == null && com.balgram.privacy.BalgramPrivacyController.interceptBotOpen(currentAccount, getMessagesController().getUser(dialogId), null, getParentActivity(), this, null)) {
+                            return;
+                        }
                         ChatActivity chatActivity = new ChatActivity(args);
                         if (topicId != 0) {
                             ForumUtilities.applyTopic(chatActivity, MessagesStorage.TopicKey.of(dialogId, topicId));

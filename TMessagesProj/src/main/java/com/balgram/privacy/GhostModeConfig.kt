@@ -302,6 +302,38 @@ object GhostModeConfig {
     }
 
     @JvmStatic
+    fun disableAll() {
+        ensureLoaded()
+        _blockReadMessages = false
+        _blockReadStories = false
+        _hideOnline = false
+        _blockTyping = false
+        _autoOffline = false
+        _askBeforeOpeningStory = false
+        _markReadAfterInteraction = false
+        _sendWithoutSound = false
+        _sendScheduled = false
+        _showGhostShortcuts = false
+        _showGhostIndicator = false
+        _lastOfflineTimestamp = 0
+        prefs()?.edit()
+            ?.putBoolean(KEY_BLOCK_READ_MESSAGES, false)
+            ?.putBoolean(KEY_BLOCK_READ_STORIES, false)
+            ?.putBoolean(KEY_HIDE_ONLINE, false)
+            ?.putBoolean(KEY_BLOCK_TYPING, false)
+            ?.putBoolean(KEY_AUTO_OFFLINE, false)
+            ?.putBoolean(KEY_ASK_BEFORE_STORY, false)
+            ?.putBoolean(KEY_MARK_READ_AFTER_INTERACTION, false)
+            ?.putBoolean(KEY_SEND_WITHOUT_SOUND, false)
+            ?.putBoolean(KEY_SEND_SCHEDULED, false)
+            ?.putBoolean(KEY_SHOW_SHORTCUTS, false)
+            ?.putBoolean(KEY_SHOW_INDICATOR, false)
+            ?.putInt(KEY_LAST_OFFLINE_TS, 0)
+            ?.apply()
+        notifyChanged()
+    }
+
+    @JvmStatic
     fun addListener(listener: Listener) {
         listeners.add(listener)
     }

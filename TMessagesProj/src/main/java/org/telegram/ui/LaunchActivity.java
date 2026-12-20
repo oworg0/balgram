@@ -5080,6 +5080,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     ((ChatActivity) lastFragment).setBotUser(botUser);
                                 } else if (attachMenuBotToOpen != null && sameDialogId) {
                                     ((ChatActivity) lastFragment).openAttachBotLayout(attachMenuBotToOpen);
+                                } else if (user != null && user.bot && !openProfile && giftCollectionId <= 0 && messageId == null && voicechat == null && livestream == null && attachMenuBotToOpen == null && setAsAttachBot == null && com.balgram.privacy.BalgramPrivacyController.interceptBotOpen(intentAccount, user, botUser, LaunchActivity.this, lastFragment, dismissLoading)) {
+                                    return;
                                 } else {
                                     TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialog_id);
                                     if (openProfile || giftCollectionId > 0) {

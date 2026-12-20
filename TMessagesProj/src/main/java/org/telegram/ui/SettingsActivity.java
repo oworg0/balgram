@@ -512,7 +512,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         titleView.setEllipsize(TextUtils.TruncateAt.END);
         topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, 138.333f - 12, 16, 0));
 
-        subtitleView = new TextView(context);
+        subtitleView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context);
         subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         subtitleView.setTypeface(AndroidUtilities.regular());
         subtitleView.setGravity(Gravity.CENTER);
@@ -598,8 +598,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarView.setForUserOrChat(user, avatarDrawable);
         titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
         final StringBuilder sb = new StringBuilder();
+        String balgramFormattedPhone = null;
         if (user != null && !ExteraConfig.getHidePhoneNumber()) {
-            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
+            balgramFormattedPhone = PhoneFormat.getInstance().format("+" + user.phone);
+            sb.append(balgramFormattedPhone);
         }
         final String username = UserObject.getPublicUsername(user);
         if (username != null) {
@@ -608,7 +610,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             }
             sb.append("@").append(username);
         }
-        subtitleView.setText(sb);
+        subtitleView.setText(com.balgram.privacy.BalgramPrivacyController.applyPhoneSpoilerInText(sb, balgramFormattedPhone));
 
         versionView.setText(AppUtils.getVersionText());
     }

@@ -14462,7 +14462,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             phoneNumber = null;
                         }
                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
-                        detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
+                        CharSequence phoneDisplayText = (user != null && user.id == UserConfig.getInstance(currentAccount).getClientUserId() && phoneNumber != null)
+                            ? com.balgram.privacy.BalgramPrivacyController.applyPhoneSpoiler(text) : text;
+                        detailCell.setTextAndValue(phoneDisplayText, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
                     } else if (position == idDcRow) {
                         long id = 0;
                         String dc = "";
@@ -14577,7 +14579,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         } else {
                             value = LocaleController.getString(R.string.NumberUnknown);
                         }
-                        detailCell.setTextAndValue(value, LocaleController.getString(R.string.TapToChangePhone), needsDivider);
+                        CharSequence numberDisplayValue = (!ExteraConfig.getHidePhoneNumber() && user != null && user.phone != null && user.phone.length() != 0)
+                            ? com.balgram.privacy.BalgramPrivacyController.applyPhoneSpoiler(value) : value;
+                        detailCell.setTextAndValue(numberDisplayValue, LocaleController.getString(R.string.TapToChangePhone), needsDivider);
                         detailCell.setContentDescriptionValueFirst(false);
                     } else if (position == setUsernameRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();

@@ -159,17 +159,22 @@ public class MessagePrivateSeenView extends FrameLayout {
                 if ("USER_PRIVACY_RESTRICTED".equals(err.text)) {
                     valueTextView.setText(LocaleController.getString(R.string.PmReadUnknown));
                     premiumTextView.setVisibility(View.GONE);
+                    com.balgram.privacy.BalgramPrivacyController.applySavedReadDateFallback(currentAccount, dialogId, messageId, valueTextView, premiumTextView);
                 } else if ("YOUR_PRIVACY_RESTRICTED".equals(err.text)) {
                     isPremiumLocked = true;
                     valueTextView.setText(LocaleController.getString(R.string.PmRead));
                     premiumTextView.setText(LocaleController.getString(R.string.PmReadShowWhen));
+                    isPremiumLocked = !com.balgram.privacy.BalgramPrivacyController.applySavedReadDateFallback(currentAccount, dialogId, messageId, valueTextView, premiumTextView);
                 } else {
                     valueTextView.setText(LocaleController.getString("UnknownError"));
                     premiumTextView.setVisibility(View.GONE);
-                    BulletinFactory.of(Bulletin.BulletinWindow.make(getContext()), resourcesProvider).showForError(err);
+                    if (!com.balgram.privacy.BalgramPrivacyController.applySavedReadDateFallback(currentAccount, dialogId, messageId, valueTextView, premiumTextView)) {
+                        BulletinFactory.of(Bulletin.BulletinWindow.make(getContext()), resourcesProvider).showForError(err);
+                    }
                 }
             } else if (res instanceof TLRPC.TL_outboxReadDate) {
                 TLRPC.TL_outboxReadDate r = (TLRPC.TL_outboxReadDate) res;
+                com.balgram.privacy.BalgramPrivacyController.onOutboxReadDateResponse(currentAccount, dialogId, messageId, r.date);
                 valueTextView.setText(LocaleController.formatPmSeenDate(r.date));
                 premiumTextView.setVisibility(View.GONE);
             }

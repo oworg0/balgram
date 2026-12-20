@@ -6989,6 +6989,7 @@ public class MessagesController extends BaseController implements NotificationCe
         } else {
             if (!fromCache) {
                 users.put(user.id, user);
+                com.balgram.privacy.BalgramPrivacyController.onUserUpdated(currentAccount, user);
                 if (user.id == getUserConfig().getClientUserId()) {
                     getUserConfig().setCurrentUser(user);
                     getUserConfig().saveConfig(true);
@@ -19115,6 +19116,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
                 }
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
+                com.balgram.privacy.BalgramPrivacyController.onOutboxReadUpdate(currentAccount, dialogId, update.max_id, date, fromGetDifference);
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteMessages) {
                 TL_update.TL_updateDeleteMessages update = (TL_update.TL_updateDeleteMessages) baseUpdate;
                 if (deletedMessages == null) {
@@ -19641,6 +19643,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     value = getMessagesStorage().getDialogReadMax(true, dialogId);
                 }
                 dialogs_read_outbox_max.put(dialogId, Math.max(value, update.max_id));
+                com.balgram.privacy.BalgramPrivacyController.onOutboxReadUpdate(currentAccount, dialogId, update.max_id, date, fromGetDifference);
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteChannelMessages) {
                 TL_update.TL_updateDeleteChannelMessages update = (TL_update.TL_updateDeleteChannelMessages) baseUpdate;
                 if (BuildVars.LOGS_ENABLED) {
@@ -20258,6 +20261,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         toDbUser.id = update.user_id;
                         toDbUser.status = update.status;
                         dbUsersStatus.add(toDbUser);
+                        com.balgram.privacy.BalgramPrivacyController.onUserStatusUpdate(currentAccount, update.user_id, update.status);
                         if (update.user_id == getUserConfig().getClientUserId()) {
                             getNotificationsController().setLastOnlineFromOtherDevice(update.status.expires);
                         }
@@ -23244,6 +23248,9 @@ public class MessagesController extends BaseController implements NotificationCe
         if (reason != null) {
             showCantOpenAlert(fragment, reason);
         } else {
+            if (user != null && user.bot && type != 0 && type != 3 && com.balgram.privacy.BalgramPrivacyController.interceptBotOpen(currentAccount, user, null, fragment.getParentActivity(), fragment, null)) {
+                return;
+            }
             Bundle args = new Bundle();
             if (chat != null) {
                 args.putLong("chat_id", chat.id);

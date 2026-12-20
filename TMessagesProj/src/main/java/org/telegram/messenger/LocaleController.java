@@ -3247,7 +3247,8 @@ public class LocaleController {
             }
         }
         if (user == null || user.status == null || user.status.expires == 0 || UserObject.isDeleted(user) || user instanceof TLRPC.TL_userEmpty) {
-            return getString("ALongTimeAgo", R.string.ALongTimeAgo);
+            String saved = com.balgram.privacy.BalgramPrivacyController.formatSavedLastSeenIfHidden(currentAccount, user, madeShorter, relative);
+            return saved != null ? saved : getString("ALongTimeAgo", R.string.ALongTimeAgo);
         } else {
             int currentTime = ConnectionsManager.getInstance(currentAccount).getCurrentTime();
             if (user.status.expires > currentTime) {
@@ -3259,11 +3260,14 @@ public class LocaleController {
                 if (user.status.expires == -1) {
                     return getString("Invisible", R.string.Invisible);
                 } else if (user.status.expires == -100 || user.status.expires == -1000) {
-                    return getString("Lately", R.string.Lately);
+                    String saved = com.balgram.privacy.BalgramPrivacyController.formatSavedLastSeenIfHidden(currentAccount, user, madeShorter, relative);
+                    return saved != null ? saved : getString("Lately", R.string.Lately);
                 } else if (user.status.expires == -101 || user.status.expires == -1001) {
-                    return getString("WithinAWeek", R.string.WithinAWeek);
+                    String saved = com.balgram.privacy.BalgramPrivacyController.formatSavedLastSeenIfHidden(currentAccount, user, madeShorter, relative);
+                    return saved != null ? saved : getString("WithinAWeek", R.string.WithinAWeek);
                 } else if (user.status.expires == -102 || user.status.expires == -1002) {
-                    return getString("WithinAMonth", R.string.WithinAMonth);
+                    String saved = com.balgram.privacy.BalgramPrivacyController.formatSavedLastSeenIfHidden(currentAccount, user, madeShorter, relative);
+                    return saved != null ? saved : getString("WithinAMonth", R.string.WithinAMonth);
                 } else {
                     return formatDateOnline(user.status.expires, madeShorter, relative);
                 }
