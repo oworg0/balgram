@@ -18,6 +18,7 @@ import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.BuildVars
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
@@ -37,6 +38,9 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         private const val CHANNEL_URL = "https://t.me/balgramoff"
         private const val UPDATES_USERNAME = "balgramci"
         private const val UPDATES_URL = "https://t.me/balgramci"
+        private const val SOURCE_URL = "https://github.com/oworg0/balgram"
+        private const val SUPPORT_BOT_USERNAME = "balgrambot"
+        private const val SUPPORT_BOT_URL = "https://t.me/balgrambot"
         private const val SBP_DONATE_URL =
             "https://finance.ozon.ru/apps/sbp/ozonbankpay/01a1decb-e10d-7ff1-a982-a8d43c74abfb"
 
@@ -60,6 +64,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         SOURCE,
         CRYPTO,
         SBP,
+        BADGE_BOT,
         RESET;
 
         val id: Int = ordinal + 1
@@ -120,7 +125,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
                 Item.BASE,
                 BalgramStrings.get(R.string.BalgramInfoBase),
                 icon = R.drawable.extera_outline,
-                value = BalgramStrings.get(R.string.BalgramInfoBaseValue),
+                value = if (BuildVars.IS_LITE_VERSION) "exteraGram (lite)" else BalgramStrings.get(R.string.BalgramInfoBaseValue),
                 searchable = false,
             )
         )
@@ -187,7 +192,16 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
                 searchable = false,
             )
         )
-        items.add(UItem.asShadow(null))
+        items.add(
+            uButton(
+                Item.BADGE_BOT,
+                BalgramStrings.get(R.string.BalgramSupportBadgeBot),
+                icon = R.drawable.msg_bot,
+                value = BalgramStrings.get(R.string.BalgramSupportBadgeBotSub),
+                searchable = false,
+            )
+        )
+        items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramSupportBadgeHint)))
 
         items.add(
             uButton(
@@ -206,14 +220,10 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
             Item.CHANNEL.id -> openTelegramChannel(CHANNEL_USERNAME, CHANNEL_URL)
             Item.UPDATES.id -> openTelegramChannel(UPDATES_USERNAME, UPDATES_URL)
             Item.REFRESH_BADGES.id -> handleRefreshBadgesClick()
-            Item.SOURCE.id -> {
-                BulletinFactory.of(this).createSimpleBulletin(
-                    R.raw.info,
-                    BalgramStrings.get(R.string.BalgramInfoSourceSub),
-                ).show()
-            }
+            Item.SOURCE.id -> openExternalUrl(SOURCE_URL)
             Item.CRYPTO.id -> showCryptoDialog()
-            Item.SBP.id -> openSbpDonate()
+            Item.SBP.id -> openExternalUrl(SBP_DONATE_URL)
+            Item.BADGE_BOT.id -> openTelegramChannel(SUPPORT_BOT_USERNAME, SUPPORT_BOT_URL)
             Item.RESET.id -> handleResetClick()
         }
     }
@@ -226,13 +236,13 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         }
     }
 
-    private fun openSbpDonate() {
+    private fun openExternalUrl(url: String) {
         val activity = parentActivity ?: return
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(SBP_DONATE_URL))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
             activity.startActivity(intent)
         } catch (_: Throwable) {
-            Browser.openUrl(activity, SBP_DONATE_URL)
+            Browser.openUrl(activity, url)
         }
     }
 
@@ -242,6 +252,18 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(4f), 0, dp(4f))
         }
+        val hintView = TextView(activity).apply {
+            text = BalgramStrings.get(R.string.BalgramSupportBadgeHint)
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
+            setTextColor(Theme.getColor(Theme.key_dialogTextGray3, resourceProvider))
+            setPadding(dp(24f), dp(6f), dp(24f), dp(10f))
+        }
+        listLayout.addView(hintView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+        val hintDivider = View(activity).apply {
+            setBackgroundColor(Theme.getColor(Theme.key_divider, resourceProvider))
+        }
+        listLayout.addView(hintDivider, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 1, 24f, 0f, 24f, 0f))
+
         val scrollView = ScrollView(activity).apply {
             addView(listLayout)
         }
@@ -249,6 +271,9 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         val dialog = AlertDialog.Builder(activity, resourceProvider).apply {
             setTitle(BalgramStrings.get(R.string.BalgramSupportCrypto))
             setView(scrollView)
+            setNeutralButton(BalgramStrings.get(R.string.BalgramSupportBadgeBotSub)) { _, _ ->
+                openTelegramChannel(SUPPORT_BOT_USERNAME, SUPPORT_BOT_URL)
+            }
             setNegativeButton(getString(R.string.Cancel), null)
         }.create()
 

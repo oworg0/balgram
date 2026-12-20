@@ -231,7 +231,7 @@ class BalgramPreferencesActivity :
             Item.INTERFACE.id -> presentFragment(InterfacePreferencesActivity())
             Item.LOCAL_PREMIUM.id -> presentFragment(LocalPremiumPreferencesActivity())
             Item.TOOLS.id -> presentFragment(ToolsPreferencesActivity())
-            Item.PLUGINS.id -> presentFragment(PluginsActivity())
+            Item.PLUGINS.id -> if (PluginsController.isPluginEngineSupported()) presentFragment(PluginsActivity())
             Item.EXTERA.id -> presentFragment(OtherPreferencesActivity())
             Item.BALGRAM_INFO.id -> presentFragment(BalgramInfoPreferencesActivity())
         }

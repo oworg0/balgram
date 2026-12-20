@@ -6,16 +6,6 @@ import org.telegram.messenger.R
 object BalgramToolsController {
 
     @JvmStatic
-    fun getGiftSchedulerSubtitle(accountId: Int): String {
-        val count = BalgramGiftScheduler.getPendingCount(accountId)
-        return if (count <= 0) {
-            BalgramStrings.get(R.string.BalgramToolsGiftNoneScheduled)
-        } else {
-            String.format(BalgramStrings.get(R.string.BalgramToolsGiftScheduledCount), count)
-        }
-    }
-
-    @JvmStatic
     fun getStopWordsSubtitle(): String {
         val count = BalgramToolsConfig.getStopWords().size
         return if (count <= 0) {

@@ -192,11 +192,12 @@ internal class BalgramHeaderCell(
             } catch (_: Throwable) {
                 null
             }
-            return if (info != null) {
+            val version = if (info != null) {
                 "${BuildVars.BUILD_VERSION_STRING} (${PackageInfoCompat.getLongVersionCode(info)})"
             } else {
                 BuildVars.BUILD_VERSION_STRING
             }
+            return if (BuildVars.IS_LITE_VERSION) "$version · Lite" else version
         }
     }
 }

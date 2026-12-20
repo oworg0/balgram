@@ -11,16 +11,13 @@ import java.util.ArrayList
 
 class ToolsPreferencesActivity :
     BasePreferencesActivity(),
-    BalgramToolsConfig.Listener,
-    BalgramGiftScheduler.Listener {
+    BalgramToolsConfig.Listener {
 
     enum class Item {
         UNLIMITED_PINS,
 
         TTS_ENABLE,
         TTS_SPEED,
-
-        GIFT_SCHEDULER,
 
         CONFIRM_GROUP,
         CONFIRM_CALLS,
@@ -92,13 +89,11 @@ class ToolsPreferencesActivity :
 
     override fun onFragmentCreate(): Boolean {
         BalgramToolsConfig.addListener(this)
-        BalgramGiftScheduler.addListener(this)
         return super.onFragmentCreate()
     }
 
     override fun onFragmentDestroy() {
         BalgramToolsConfig.removeListener(this)
-        BalgramGiftScheduler.removeListener(this)
         super.onFragmentDestroy()
     }
 
@@ -111,12 +106,6 @@ class ToolsPreferencesActivity :
 
     override fun onToolsConfigChanged() {
         if (!handlingLocalToggle && fragmentView != null) {
-            listView.adapter?.update(true)
-        }
-    }
-
-    override fun onGiftTasksChanged() {
-        if (fragmentView != null) {
             listView.adapter?.update(true)
         }
     }
@@ -158,25 +147,12 @@ class ToolsPreferencesActivity :
         )
         items.add(UItem.asShadow(null))
 
-        // Category 3: Gift Scheduler
-        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramToolsCatGifts)))
-        items.add(
-            uButton(
-                Item.GIFT_SCHEDULER.id,
-                BalgramStrings.get(R.string.BalgramToolsGiftScheduler),
-                icon = R.drawable.settings_gift,
-                subtext = BalgramToolsController.getGiftSchedulerSubtitle(currentAccount),
-                searchable = false,
-            )
-        )
-        items.add(UItem.asShadow(null))
-
-        // Category 4: Action confirmations (expandable X/5 group)
+        // Category 3: Action confirmations (expandable X/5 group)
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramToolsCatConfirm)))
         confirmGroup.fill(items)
         items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramToolsConfirmHint)))
 
-        // Category 5: Channel post filters
+        // Category 4: Channel post filters
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramToolsCatPostFilter)))
         items.add(
             uCheck(
@@ -219,7 +195,6 @@ class ToolsPreferencesActivity :
                     BalgramToolsConfig.ttsEnabled = it
                 }
                 Item.TTS_SPEED -> showTtsSpeedDialog(item)
-                Item.GIFT_SCHEDULER -> presentFragment(GiftSchedulerActivity())
                 Item.CONFIRM_GROUP,
                 Item.CONFIRM_CALLS,
                 Item.CONFIRM_STICKERS,
