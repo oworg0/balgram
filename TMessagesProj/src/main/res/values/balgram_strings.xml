@@ -77,6 +77,7 @@
     <string name="BalgramCategoryMain">Main</string>
     <string name="BalgramCategoryExtra">Extra</string>
     <string name="BalgramCategoryInfo">Information</string>
+    <string name="BalgramGeneralTitle">General</string>
     <string name="BalgramGeneralSub">Translation, downloads and connection</string>
     <string name="BalgramAppearanceSub">Themes, fonts and interface</string>
     <string name="BalgramChatsTitle">Chats and media</string>
@@ -85,8 +86,8 @@
     <string name="BalgramBypassDisabled">Disabled</string>
     <string name="BalgramPluginsSub">Manage Python plugins</string>
     <string name="BalgramExteraTitle">exteraGram</string>
-    <string name="BalgramExteraSub">Other and system settings</string>
-    <string name="BalgramInfoSub">About app and version</string>
+    <string name="BalgramExteraSub">Core exteraGram settings</string>
+    <string name="BalgramInfoSub">Channels, updates and support</string>
     <string name="BalgramInfoTitle">About balGram</string>
     <string name="BalgramInfoSection">Fork information</string>
     <string name="BalgramInfoVersion">Build version</string>
@@ -153,7 +154,8 @@
     <string name="BalgramProtectedMediaNotDownloaded">Media isn\'t downloaded yet — download it in the chat first</string>
     <string name="BalgramPrivacyProtectionHeader">Protection</string>
     <string name="BalgramHidePhoneSpoiler">Hide phone number</string>
-    <string name="BalgramHidePhoneSpoilerSub">Hides your phone number in profile under a spoiler</string>
+    <string name="BalgramHidePhoneSpoilerSub">Completely hides your phone number in profile and settings</string>
+    <string name="BalgramPhoneHiddenText">Number hidden</string>
     <string name="BalgramBotAccount">Account for bots</string>
     <string name="BalgramBotAccountSub">Asks which account to use for new bot chats</string>
     <string name="BalgramBotAccountCurrent">Current account</string>
@@ -178,7 +180,7 @@
     <string name="BalgramGoToMessageOpen">Open</string>
     <string name="BalgramGoToMessageClose">Close</string>
     <string name="BalgramInterface">Interface</string>
-    <string name="BalgramInterfaceSub">Bottom bar, hidden elements and menus</string>
+    <string name="BalgramInterfaceSub">Bottom bar, menus and hiding</string>
     <string name="BalgramUiCatBottomBar">Bottom navigation bar</string>
     <string name="BalgramUiCatDialogs">Chat list and header</string>
     <string name="BalgramUiCatChats">Chats and profiles</string>

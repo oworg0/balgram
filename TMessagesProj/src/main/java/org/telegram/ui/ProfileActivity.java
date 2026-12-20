@@ -4872,6 +4872,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == bioRow) {
                 presentFragment(new UserInfoActivity());
             } else if (position == numberRow) {
+                if (com.balgram.privacy.BalgramPrivacyController.isPhoneHidden()) {
+                    return;
+                }
                 presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANGE_PHONE_NUMBER));
             } else if (position == setAvatarRow) {
                 onWriteButtonClick();
@@ -8049,11 +8052,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         } else if (position == noteRow) {
 
         } else if (position == phoneRow || position == numberRow) {
+            final TLRPC.User user = getMessagesController().getUser(userId);
+            final boolean isSelfUser = user != null && user.id == UserConfig.getInstance(currentAccount).getClientUserId();
+            if (isSelfUser && com.balgram.privacy.BalgramPrivacyController.isPhoneHidden()) {
+                return false;
+            }
             if (editRow(view, position)) return true;
 
-            final TLRPC.User user = getMessagesController().getUser(userId);
             if (user == null || user.phone == null || user.phone.length() == 0 || getParentActivity() == null ||
-                    (ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+                    (ExteraConfig.getHidePhoneNumber() && isSelfUser)) {
                 return false;
             }
 
@@ -14461,10 +14468,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         String text;
                         TLRPC.User user = getMessagesController().getUser(userId);
                         String phoneNumber;
-                        if (user != null && !TextUtils.isEmpty(vcardPhone)) {
+                        final boolean isSelfUser = user != null && user.id == UserConfig.getInstance(currentAccount).getClientUserId();
+                        if (isSelfUser && com.balgram.privacy.BalgramPrivacyController.isPhoneHidden()) {
+                            text = com.balgram.privacy.BalgramPrivacyController.getHiddenPhoneText();
+                            phoneNumber = null;
+                        } else if (user != null && !TextUtils.isEmpty(vcardPhone)) {
                             text = PhoneFormat.getInstance().format("+" + vcardPhone);
                             phoneNumber = vcardPhone;
-                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(ExteraConfig.getHidePhoneNumber() && user.id == UserConfig.getInstance(currentAccount).getClientUserId())) {
+                        } else if (user != null && !TextUtils.isEmpty(user.phone) && !(ExteraConfig.getHidePhoneNumber() && isSelfUser)) {
                             text = PhoneFormat.getInstance().format("+" + user.phone);
                             phoneNumber = user.phone;
                         } else {
@@ -14472,9 +14483,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             phoneNumber = null;
                         }
                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
-                        CharSequence phoneDisplayText = (user != null && user.id == UserConfig.getInstance(currentAccount).getClientUserId() && phoneNumber != null)
-                            ? com.balgram.privacy.BalgramPrivacyController.applyPhoneSpoiler(text) : text;
-                        detailCell.setTextAndValue(phoneDisplayText, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
+                        detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
                     } else if (position == idDcRow) {
                         long id = 0;
                         String dc = "";
@@ -14581,17 +14590,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                     } else if (position == numberRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
+                        final boolean balgramHidden = com.balgram.privacy.BalgramPrivacyController.isPhoneHidden();
                         String value;
-                        if (ExteraConfig.getHidePhoneNumber()) {
+                        if (balgramHidden) {
+                            value = com.balgram.privacy.BalgramPrivacyController.getHiddenPhoneText();
+                        } else if (ExteraConfig.getHidePhoneNumber()) {
                             value = LocaleController.getString(R.string.MobileHidden);
                         } else if (user != null && user.phone != null && user.phone.length() != 0) {
                             value = PhoneFormat.getInstance().format("+" + user.phone);
                         } else {
                             value = LocaleController.getString(R.string.NumberUnknown);
                         }
-                        CharSequence numberDisplayValue = (!ExteraConfig.getHidePhoneNumber() && user != null && user.phone != null && user.phone.length() != 0)
-                            ? com.balgram.privacy.BalgramPrivacyController.applyPhoneSpoiler(value) : value;
-                        detailCell.setTextAndValue(numberDisplayValue, LocaleController.getString(R.string.TapToChangePhone), needsDivider);
+                        detailCell.setTextAndValue(value, balgramHidden ? LocaleController.getString(R.string.PhoneMobile) : LocaleController.getString(R.string.TapToChangePhone), needsDivider);
                         detailCell.setContentDescriptionValueFirst(false);
                     } else if (position == setUsernameRow) {
                         TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
@@ -15304,7 +15314,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             if (notificationRow != -1) {
                 int position = holder.getAdapterPosition();
-                return position == notificationRow || position == numberRow || position == privacyRow ||
+                return position == notificationRow || (position == numberRow && !com.balgram.privacy.BalgramPrivacyController.isPhoneHidden()) || position == privacyRow ||
                         position == languageRow || position == setUsernameRow || position == idDcRow || position == bioRow ||
                         position == versionRow || position == dataRow || position == chatRow ||
                         position == questionRow || position == devicesRow || position == filtersRow || position == stickersRow ||
@@ -17382,8 +17392,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             copyButton = getString(R.string.ProfileCopyUsername);
             copiedText = getString(R.string.UsernameCopied);
         } else if (position == phoneRow) {
-            textToCopy = user.phone;
-            copiedText = getString(R.string.PhoneCopied);
+            if (!com.balgram.privacy.BalgramPrivacyController.isPhoneHidden()) {
+                textToCopy = user.phone;
+                copiedText = getString(R.string.PhoneCopied);
+            }
         } else if (position == birthdayRow) {
             textToCopy = UserInfoActivity.birthdayString(userInfo.birthday);
             copiedText = getString(R.string.BirthdayCopied);

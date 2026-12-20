@@ -276,6 +276,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         updateMainTabsVisibility();
+        setInfo();
         if (listView != null && listView.adapter != null) {
             listView.adapter.update(false);
         }
@@ -598,10 +599,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarView.setForUserOrChat(user, avatarDrawable);
         titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
         final StringBuilder sb = new StringBuilder();
-        String balgramFormattedPhone = null;
-        if (user != null && !ExteraConfig.getHidePhoneNumber()) {
-            balgramFormattedPhone = PhoneFormat.getInstance().format("+" + user.phone);
-            sb.append(balgramFormattedPhone);
+        final boolean balgramHidePhone = com.balgram.privacy.BalgramPrivacyController.isPhoneHidden();
+        if (user != null && !ExteraConfig.getHidePhoneNumber() && !balgramHidePhone) {
+            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
         }
         final String username = UserObject.getPublicUsername(user);
         if (username != null) {
@@ -609,8 +609,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 sb.append(" • ");
             }
             sb.append("@").append(username);
+        } else if (balgramHidePhone) {
+            sb.append(com.balgram.privacy.BalgramPrivacyController.getHiddenPhoneText());
         }
-        subtitleView.setText(com.balgram.privacy.BalgramPrivacyController.applyPhoneSpoilerInText(sb, balgramFormattedPhone));
+        subtitleView.setText(sb);
 
         versionView.setText(AppUtils.getVersionText());
     }
@@ -816,7 +818,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             String phone = PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone);
             String formattedText = formatString(R.string.CheckPhoneNumber, phone);
             CharSequence title = formattedText;
-            if (ExteraConfig.getHidePhoneNumber()) {
+            if (com.balgram.privacy.BalgramPrivacyController.isPhoneHidden()) {
+                title = formattedText.replace(phone, com.balgram.privacy.BalgramPrivacyController.getHiddenPhoneText());
+            } else if (ExteraConfig.getHidePhoneNumber()) {
                 int index = formattedText.indexOf(phone);
                 if (index >= 0) {
                     SpannableStringBuilder builder = new SpannableStringBuilder(formattedText);
@@ -853,7 +857,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(-1, 0xFF10B981, 0xFF059669, R.drawable.balgram_logo, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
+        items.add(SettingCell.Factory.of(-1, 0xFF10B981, 0xFF059669, R.drawable.balgram_settings_icon, com.balgram.utils.BalgramStrings.get(R.string.BalgramPreferences)));
 
         items.add(UItem.asShadow(null));
 
@@ -1556,7 +1560,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.subtext,
                     item.textValue
                 );
-                cell.getIconView().setScaleType(item.id == -1 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
+                cell.getIconView().setScaleType(ImageView.ScaleType.CENTER);
             }
 
             public static UItem of(int id, int iconColorTop, int iconColorBottom, int icon, CharSequence title) {

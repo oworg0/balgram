@@ -61,6 +61,12 @@ class PrivacyPreferencesActivity :
         super.onFragmentDestroy()
     }
 
+    override fun createView(context: android.content.Context): View {
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        return view
+    }
+
     override fun onResume() {
         super.onResume()
         refreshDbSize()

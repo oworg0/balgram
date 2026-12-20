@@ -367,17 +367,18 @@ object BalgramPrivacyController {
 
     // endregion
 
-    // region Hide phone number under spoiler
+    // region Hide phone number
+
+    @JvmStatic
+    fun isPhoneHidden(): Boolean = BalgramPrivacyConfig.hidePhoneSpoiler
+
+    @JvmStatic
+    fun getHiddenPhoneText(): String = BalgramStrings.get(R.string.BalgramPhoneHiddenText)
 
     @JvmStatic
     fun applyPhoneSpoiler(phone: String?): CharSequence? {
         if (phone.isNullOrEmpty() || !BalgramPrivacyConfig.hidePhoneSpoiler) return phone
-        val span = SpannableString(phone)
-        val run = TextStyleSpan.TextStyleRun().apply {
-            flags = flags or TextStyleSpan.FLAG_STYLE_SPOILER
-        }
-        span.setSpan(TextStyleSpan(run), 0, phone.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        return span
+        return getHiddenPhoneText()
     }
 
     @JvmStatic
@@ -387,10 +388,7 @@ object BalgramPrivacyController {
         val idx = textStr.indexOf(phone)
         if (idx < 0) return fullText
         val builder = SpannableStringBuilder(fullText)
-        val run = TextStyleSpan.TextStyleRun().apply {
-            flags = flags or TextStyleSpan.FLAG_STYLE_SPOILER
-        }
-        builder.setSpan(TextStyleSpan(run), idx, idx + phone.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        builder.replace(idx, idx + phone.length, getHiddenPhoneText())
         return builder
     }
 

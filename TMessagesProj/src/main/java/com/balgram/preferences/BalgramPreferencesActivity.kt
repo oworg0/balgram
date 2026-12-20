@@ -2,6 +2,7 @@ package com.balgram.preferences
 
 import android.content.Context
 import android.view.View
+import android.widget.FrameLayout
 import com.balgram.privacy.PrivacyPreferencesActivity
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.proxy.TgWsProxyPreferencesActivity
@@ -15,9 +16,11 @@ import com.exteragram.messenger.preferences.GeneralPreferencesActivity
 import com.exteragram.messenger.preferences.OtherPreferencesActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
@@ -43,8 +46,14 @@ class BalgramPreferencesActivity :
     }
 
     private lateinit var headerCell: BalgramHeaderCell
+    private var headerScrollController: BalgramActionBarBackdrop.Controller? = null
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramPreferences)
+
+    override fun hasHeaderFade(): Boolean = false
+
+    override fun getListTopPadding(topInset: Int): Int =
+        topInset + ActionBar.getCurrentActionBarHeight() - dp(10f)
 
     override fun onFragmentCreate(): Boolean {
         TgWsProxyManager.addListener(this)
@@ -55,6 +64,7 @@ class BalgramPreferencesActivity :
     override fun onFragmentDestroy() {
         TgWsProxyManager.removeListener(this)
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.proxySettingsChanged)
+        headerScrollController = null
         super.onFragmentDestroy()
     }
 
@@ -62,7 +72,23 @@ class BalgramPreferencesActivity :
         headerCell = BalgramHeaderCell(context, resourceProvider) {
             presentFragment(BalgramInfoPreferencesActivity())
         }
-        return super.createView(context)
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        if (view is FrameLayout) {
+            headerScrollController = BalgramActionBarBackdrop.attach(
+                contentView = view,
+                actionBar = actionBar,
+                listView = listView,
+                headerCell = headerCell,
+                resourcesProvider = resourceProvider,
+            )
+        }
+        return view
+    }
+
+    override fun onResume() {
+        super.onResume()
+        headerScrollController?.updateColors()
     }
 
     override fun onTgWsProxyStatusChanged(status: TgWsProxyStatus) {
@@ -86,7 +112,7 @@ class BalgramPreferencesActivity :
                 Item.GENERAL.id,
                 R.drawable.msg_media,
                 0xFF4EA4F6.toInt(),
-                getString(R.string.General),
+                BalgramStrings.get(R.string.BalgramGeneralTitle),
                 BalgramStrings.get(R.string.BalgramGeneralSub),
             )
         )
@@ -155,8 +181,8 @@ class BalgramPreferencesActivity :
         items.add(
             BalgramMenuCardCell.Factory.of(
                 Item.EXTERA.id,
-                R.drawable.extera_outline,
-                0xFF5CA8F2.toInt(),
+                R.drawable.extera_brand_mark,
+                0xFFEF433A.toInt(),
                 BalgramStrings.get(R.string.BalgramExteraTitle),
                 BalgramStrings.get(R.string.BalgramExteraSub),
             )
@@ -164,7 +190,7 @@ class BalgramPreferencesActivity :
         items.add(
             BalgramMenuCardCell.Factory.of(
                 Item.BALGRAM_INFO.id,
-                R.drawable.balgram_logo,
+                R.drawable.balgram_settings_icon,
                 0xFF48C78E.toInt(),
                 BalgramStrings.get(R.string.BalgramAppName),
                 BalgramStrings.get(R.string.BalgramInfoSub),

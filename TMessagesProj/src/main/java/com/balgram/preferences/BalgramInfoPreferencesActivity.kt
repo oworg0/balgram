@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -19,6 +20,7 @@ import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
+import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
@@ -62,12 +64,39 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
     }
 
     private lateinit var headerCell: BalgramHeaderCell
+    private var headerScrollController: BalgramActionBarBackdrop.Controller? = null
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramInfoTitle)
 
+    override fun hasHeaderFade(): Boolean = false
+
+    override fun getListTopPadding(topInset: Int): Int =
+        topInset + ActionBar.getCurrentActionBarHeight() - dp(10f)
+
     override fun createView(context: Context): View {
         headerCell = BalgramHeaderCell(context, resourceProvider)
-        return super.createView(context)
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        if (view is FrameLayout) {
+            headerScrollController = BalgramActionBarBackdrop.attach(
+                contentView = view,
+                actionBar = actionBar,
+                listView = listView,
+                headerCell = headerCell,
+                resourcesProvider = resourceProvider,
+            )
+        }
+        return view
+    }
+
+    override fun onResume() {
+        super.onResume()
+        headerScrollController?.updateColors()
+    }
+
+    override fun onFragmentDestroy() {
+        headerScrollController = null
+        super.onFragmentDestroy()
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
