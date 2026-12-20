@@ -44,3 +44,9 @@ API_KEYS*
 **.project
 **/.settings
 **.classpath
+
+# Local working files
+badges/
+badges.jpg
+icons/
+AGENTS.md
