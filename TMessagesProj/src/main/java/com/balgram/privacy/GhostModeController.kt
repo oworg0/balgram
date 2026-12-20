@@ -4,6 +4,7 @@ import android.content.Context
 import com.balgram.utils.BalgramStrings
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SendMessagesHelper
@@ -69,6 +70,9 @@ object GhostModeController {
 
         if (obj is TL_account.updateStatus) {
             if (GhostModeConfig.hideOnline && !obj.offline) {
+                if (GhostModeConfig.lastOfflineTimestamp <= 0) {
+                    recordOfflineTimestampNow(account)
+                }
                 obj.offline = true
             }
             return obj
@@ -202,6 +206,67 @@ object GhostModeController {
     @JvmStatic
     fun onStoryViewerClosed() {
         storyReadOverride = STORY_OVERRIDE_NONE
+    }
+
+    @JvmStatic
+    fun recordOfflineTimestampNow(account: Int) {
+        val now = try {
+            ConnectionsManager.getInstance(account).currentTime
+        } catch (_: Throwable) {
+            0
+        }
+        val ts = if (now > 0) now else (System.currentTimeMillis() / 1000L).toInt()
+        if (ts > 0) {
+            GhostModeConfig.lastOfflineTimestamp = ts
+        }
+    }
+
+    @JvmStatic
+    fun formatSelfStatusIfHidden(
+        account: Int,
+        user: TLRPC.User?,
+        isOnline: BooleanArray?,
+        madeShorter: BooleanArray?,
+        relative: BooleanArray?,
+    ): String? {
+        if (user == null || !GhostModeConfig.hideOnline) return null
+        if (user.id != UserConfig.getInstance(account).clientUserId) return null
+        if (isOnline != null && isOnline.isNotEmpty()) {
+            isOnline[0] = false
+        }
+        val status = user.status
+        val wasOnline = if (status is TLRPC.TL_userStatusOffline && status.expires > 0) {
+            GhostModeConfig.lastOfflineTimestamp = status.expires
+            status.expires
+        } else {
+            val saved = GhostModeConfig.lastOfflineTimestamp
+            if (saved > 0) {
+                saved
+            } else {
+                recordOfflineTimestampNow(account)
+                GhostModeConfig.lastOfflineTimestamp
+            }
+        }
+        if (wasOnline > 0) {
+            return LocaleController.formatDateOnline(wasOnline.toLong(), madeShorter, relative)
+        }
+        return LocaleController.getString(R.string.Lately)
+    }
+
+    @JvmStatic
+    fun formatSelfStatusOrOnline(
+        account: Int,
+        user: TLRPC.User?,
+        isOnline: BooleanArray?,
+    ): String {
+        val hidden = formatSelfStatusIfHidden(account, user, isOnline, null, null)
+        if (hidden != null) {
+            return hidden
+        }
+        if (isOnline != null && isOnline.isNotEmpty()) {
+            isOnline[0] = true
+        }
+        return LocaleController.getString(R.string.Online)
     }
 
     @JvmStatic

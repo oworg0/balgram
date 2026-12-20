@@ -26,6 +26,7 @@ object GhostModeConfig {
     private const val KEY_SEND_SCHEDULED = "ghost_send_scheduled"
     private const val KEY_SHOW_SHORTCUTS = "ghost_show_shortcuts"
     private const val KEY_SHOW_INDICATOR = "ghost_show_indicator"
+    private const val KEY_LAST_OFFLINE_TS = "ghost_last_offline_ts"
 
     @Volatile
     private var loaded = false
@@ -39,12 +40,13 @@ object GhostModeConfig {
     @Volatile private var _blockTyping = false
     @Volatile private var _autoOffline = false
 
-    @Volatile private var _askBeforeOpeningStory = true
-    @Volatile private var _markReadAfterInteraction = true
-    @Volatile private var _sendWithoutSound = true
+    @Volatile private var _askBeforeOpeningStory = false
+    @Volatile private var _markReadAfterInteraction = false
+    @Volatile private var _sendWithoutSound = false
     @Volatile private var _sendScheduled = false
     @Volatile private var _showGhostShortcuts = false
     @Volatile private var _showGhostIndicator = true
+    @Volatile private var _lastOfflineTimestamp = 0
 
     private fun prefs(): SharedPreferences? {
         return try {
@@ -65,12 +67,13 @@ object GhostModeConfig {
             _blockTyping = p.getBoolean(KEY_BLOCK_TYPING, false)
             _autoOffline = p.getBoolean(KEY_AUTO_OFFLINE, false)
 
-            _askBeforeOpeningStory = p.getBoolean(KEY_ASK_BEFORE_STORY, true)
-            _markReadAfterInteraction = p.getBoolean(KEY_MARK_READ_AFTER_INTERACTION, true)
-            _sendWithoutSound = p.getBoolean(KEY_SEND_WITHOUT_SOUND, true)
+            _askBeforeOpeningStory = p.getBoolean(KEY_ASK_BEFORE_STORY, false)
+            _markReadAfterInteraction = p.getBoolean(KEY_MARK_READ_AFTER_INTERACTION, false)
+            _sendWithoutSound = p.getBoolean(KEY_SEND_WITHOUT_SOUND, false)
             _sendScheduled = p.getBoolean(KEY_SEND_SCHEDULED, false)
             _showGhostShortcuts = p.getBoolean(KEY_SHOW_SHORTCUTS, false)
             _showGhostIndicator = p.getBoolean(KEY_SHOW_INDICATOR, true)
+            _lastOfflineTimestamp = p.getInt(KEY_LAST_OFFLINE_TS, 0)
             loaded = true
         }
     }
@@ -119,7 +122,10 @@ object GhostModeConfig {
             _hideOnline = value
             putBoolean(KEY_HIDE_ONLINE, value)
             if (value) {
+                GhostModeController.recordOfflineTimestampNow(org.telegram.messenger.UserConfig.selectedAccount)
                 GhostModeController.sendOfflineForAllAccounts()
+            } else {
+                lastOfflineTimestamp = 0
             }
             notifyChanged()
         }
@@ -240,6 +246,19 @@ object GhostModeConfig {
         }
 
     @JvmStatic
+    var lastOfflineTimestamp: Int
+        get() {
+            ensureLoaded()
+            return _lastOfflineTimestamp
+        }
+        set(value) {
+            ensureLoaded()
+            if (_lastOfflineTimestamp == value) return
+            _lastOfflineTimestamp = value
+            prefs()?.edit()?.putInt(KEY_LAST_OFFLINE_TS, value)?.apply()
+        }
+
+    @JvmStatic
     fun enabledCount(): Int {
         ensureLoaded()
         var count = 0
@@ -272,7 +291,12 @@ object GhostModeConfig {
             ?.putBoolean(KEY_AUTO_OFFLINE, enabled)
             ?.apply()
         if (enabled && (!wasHideOnline || !wasAutoOffline)) {
+            if (!wasHideOnline) {
+                GhostModeController.recordOfflineTimestampNow(org.telegram.messenger.UserConfig.selectedAccount)
+            }
             GhostModeController.sendOfflineForAllAccounts()
+        } else if (!enabled && wasHideOnline) {
+            lastOfflineTimestamp = 0
         }
         notifyChanged()
     }

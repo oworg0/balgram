@@ -103,6 +103,7 @@
     <string name="BalgramPrivacy">Приватность</string>
     <string name="BalgramPrivacySub">Режим призрака и защита</string>
     <string name="BalgramGhostSettingsHeader">Настройки призрака</string>
+    <string name="BalgramGhostShortTitle">Призрак</string>
     <string name="BalgramGhostMode">Режим призрака</string>
     <string name="BalgramGhostBlockReadMessages">Не отправлять статус прочтения сообщений</string>
     <string name="BalgramGhostBlockReadStories">Не отправлять статус прочтения историй</string>

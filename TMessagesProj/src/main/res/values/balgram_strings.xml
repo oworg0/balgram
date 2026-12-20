@@ -114,6 +114,7 @@
     <string name="BalgramPrivacy">Privacy</string>
     <string name="BalgramPrivacySub">Ghost mode and protection</string>
     <string name="BalgramGhostSettingsHeader">Ghost settings</string>
+    <string name="BalgramGhostShortTitle">Ghost</string>
     <string name="BalgramGhostMode">Ghost mode</string>
     <string name="BalgramGhostBlockReadMessages">Don\'t send read status for messages</string>
     <string name="BalgramGhostBlockReadStories">Don\'t send read status for stories</string>

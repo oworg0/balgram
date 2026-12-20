@@ -46,12 +46,14 @@ object GhostModeUiHelper {
         actionBar: ActionBar?,
         dialogStoriesCell: DialogStoriesCell?,
         resourcesProvider: Theme.ResourcesProvider?,
+        onLongClick: Runnable? = null,
     ) {
         if (searchField == null) return
 
         val existing = searchPills[searchField]
         if (existing != null) {
             existing.bindHeader(actionBar, dialogStoriesCell)
+            existing.setOnPillLongClick(onLongClick)
             existing.updateColors()
             existing.updateVisibility()
             updateHeaderIndicator(actionBar, dialogStoriesCell, resourcesProvider)
@@ -60,6 +62,7 @@ object GhostModeUiHelper {
 
         val pill = GhostSearchPillView(searchField.context, searchField, resourcesProvider).apply {
             bindHeader(actionBar, dialogStoriesCell)
+            setOnPillLongClick(onLongClick)
         }
         val gravity = Gravity.CENTER_VERTICAL or (if (LocaleController.isRTL) Gravity.LEFT else Gravity.RIGHT)
         val marginLeft = if (LocaleController.isRTL) 6 else 0
@@ -208,6 +211,7 @@ object GhostModeUiHelper {
         private val labelView: TextView
         private var actionBar: ActionBar? = null
         private var dialogStoriesCell: DialogStoriesCell? = null
+        private var onPillLongClick: Runnable? = null
         private var searchExpanded = false
         private var activeProgress = if (GhostModeConfig.isActive()) 1f else 0f
         private var colorAnimator: ValueAnimator? = null
@@ -245,6 +249,12 @@ object GhostModeUiHelper {
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 GhostModeConfig.setAllGhostOptions(!GhostModeConfig.isActive())
             }
+            setOnLongClickListener {
+                val action = onPillLongClick ?: return@setOnLongClickListener false
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                action.run()
+                true
+            }
 
             applyColors(activeProgress)
             updateVisibility()
@@ -253,6 +263,10 @@ object GhostModeUiHelper {
         fun bindHeader(actionBar: ActionBar?, dialogStoriesCell: DialogStoriesCell?) {
             this.actionBar = actionBar
             this.dialogStoriesCell = dialogStoriesCell
+        }
+
+        fun setOnPillLongClick(action: Runnable?) {
+            onPillLongClick = action
         }
 
         fun setSearchExpanded(expanded: Boolean) {

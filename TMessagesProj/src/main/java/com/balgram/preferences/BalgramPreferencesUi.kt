@@ -151,7 +151,7 @@ internal class BalgramHeaderCell(
     }
 }
 
-internal class BalgramMenuCardCell(
+class BalgramMenuCardCell(
     context: Context,
     private val resourcesProvider: Theme.ResourcesProvider?,
 ) : LinearLayout(context), Theme.Colorable {

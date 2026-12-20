@@ -5803,7 +5803,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         updateFilterTabs(true, false);
         rightSlidingDialogContainer.setOpenProgress(0f);
         contentView.addView(dialogStoriesCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogStoriesCell.HEIGHT_IN_DP));
-        if (initialDialogsType == 0 && !onlySelect && folderId == 0 && communityId == 0) com.balgram.privacy.GhostModeUiHelper.attachSearchPill(fragmentSearchField, actionBar, dialogStoriesCell, resourceProvider);
+        if (initialDialogsType == 0 && !onlySelect && folderId == 0 && communityId == 0) com.balgram.privacy.GhostModeUiHelper.attachSearchPill(fragmentSearchField, actionBar, dialogStoriesCell, resourceProvider, () -> presentFragment(new com.balgram.privacy.GhostModePreferencesActivity()));
         contentView.addView(rightSlidingDialogContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         dialogsActivityStatusLayout = new DialogsActivityStatusLayout(context);
