@@ -685,8 +685,7 @@ public class DrawerAccountPickerView extends FrameLayout {
                 return null;
             }
 
-            exteraBadgeDrawable.set(badge.getDocumentId(), false);
-            exteraBadgeDrawable.setParticles(true, false);
+            com.balgram.badges.BalgramBadgesController.applyBadge(exteraBadgeDrawable, badge, false);
             exteraBadgeDrawable.setColor(statusColor);
             return exteraBadgeDrawable;
         }

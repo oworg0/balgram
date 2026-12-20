@@ -1587,8 +1587,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             drawBadge = true;
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.center = LocaleController.isRTL;
-                            emojiStatus.set(badge.getDocumentId(), false);
-                            emojiStatus.setParticles(true, false);
+                            com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatus, badge, false);
                         } else {
                             drawVerified = !forbidVerified && chat.verified;
                             drawBotVerified = !forbidVerified && chat.bot_verification_icon != 0;
@@ -1622,8 +1621,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             } else {
                                 if (canShowBadge) {
                                     drawBadge = true;
-                                    emojiStatus.set(badge.getDocumentId(), false);
-                                    emojiStatus.setParticles(true, false);
+                                    com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatus, badge, false);
                                 } else {
                                     nameLayoutEllipsizeByGradient = true;
                                     emojiStatus.set(PremiumGradient.getInstance().premiumStarDrawableMini, false);
@@ -1632,8 +1630,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             }
                         } else if (canShowBadge) {
                             drawBadge = true;
-                            emojiStatus.set(badge.getDocumentId(), false);
-                            emojiStatus.setParticles(true, false);
+                            com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatus, badge, false);
                         }
                         if (secondaryBadge != null && canShowBadge && rightStatusOccupied) {
                             dialogBotVerificationIcon = secondaryBadge.getDocumentId();
@@ -3633,8 +3630,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                 emojiStatus.setParticles(DialogObject.isEmojiStatusCollectible(user.emoji_status), animated);
                                 rightStatusOccupied = true;
                             } else if (badge != null && canShowBadge) {
-                                emojiStatus.set(badge.getDocumentId(), animated);
-                                emojiStatus.setParticles(true, animated);
+                                com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatus, badge, animated);
+                            }
+                            if (canShowBadge != drawBadge) {
+                                continueUpdate = true;
                             }
                             if (secondaryBadge != null && canShowBadge && rightStatusOccupied) {
                                 dialogBotVerificationIcon = secondaryBadge.getDocumentId();
@@ -3658,12 +3657,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             emojiStatus.setParticles(DialogObject.isEmojiStatusCollectible(chat.emoji_status), animated);
                         } else if (badge != null && !isTopic) {
                             nameLayoutEllipsizeByGradient = true;
-                            emojiStatus.set(badge.getDocumentId(), animated);
-                            emojiStatus.setParticles(true, animated);
+                            com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatus, badge, animated);
                         } else if (!com.balgram.ui.BalgramUiController.shouldHideEmojiStatuses()) {
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(PremiumGradient.getInstance().premiumStarDrawableMini, animated);
                             emojiStatus.setParticles(false, animated);
+                        }
+                        if ((badge != null && !isTopic) != drawBadge) {
+                            continueUpdate = true;
                         }
                         dialogBotVerificationIcon = DialogObject.getBotVerificationIcon(chat);
                         invalidate = true;

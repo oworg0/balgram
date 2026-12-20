@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.balgram.badges.BalgramBadgesController
 import com.balgram.proxy.TgWsProxyConfig
 import com.balgram.proxy.TgWsProxyManager
 import com.balgram.utils.BalgramStrings
@@ -55,6 +56,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         BASE,
         CHANNEL,
         UPDATES,
+        REFRESH_BADGES,
         SOURCE,
         CRYPTO,
         SBP,
@@ -65,6 +67,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
 
     private lateinit var headerCell: BalgramHeaderCell
     private var headerScrollController: BalgramActionBarBackdrop.Controller? = null
+    private var refreshingBadges = false
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramInfoTitle)
 
@@ -144,6 +147,19 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         )
         items.add(
             uButton(
+                Item.REFRESH_BADGES,
+                BalgramStrings.get(R.string.BalgramBadgesRefresh),
+                icon = R.drawable.msg_retry,
+                value = if (refreshingBadges) {
+                    BalgramStrings.get(R.string.BalgramBadgesRefreshing)
+                } else {
+                    BalgramStrings.get(R.string.BalgramBadgesRefreshSub)
+                },
+                searchable = false,
+            )
+        )
+        items.add(
+            uButton(
                 Item.SOURCE,
                 BalgramStrings.get(R.string.BalgramInfoSource),
                 icon = R.drawable.msg_link2,
@@ -189,6 +205,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         when (item.id) {
             Item.CHANNEL.id -> openTelegramChannel(CHANNEL_USERNAME, CHANNEL_URL)
             Item.UPDATES.id -> openTelegramChannel(UPDATES_USERNAME, UPDATES_URL)
+            Item.REFRESH_BADGES.id -> handleRefreshBadgesClick()
             Item.SOURCE.id -> {
                 BulletinFactory.of(this).createSimpleBulletin(
                     R.raw.info,
@@ -275,6 +292,30 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         }
 
         showDialog(dialog)
+    }
+
+    private fun handleRefreshBadgesClick() {
+        if (refreshingBadges) return
+        refreshingBadges = true
+        listView.adapter?.update(true)
+        BalgramBadgesController.forceRefresh { result ->
+            refreshingBadges = false
+            listView.adapter?.update(true)
+            val factory = BulletinFactory.of(this)
+            when {
+                result.success && result.notModified -> {
+                    val text = String.format(BalgramStrings.get(R.string.BalgramBadgesRefreshNotModified), result.count)
+                    factory.createSimpleBulletin(R.raw.info, text).show()
+                }
+                result.success -> {
+                    val text = String.format(BalgramStrings.get(R.string.BalgramBadgesRefreshed), result.count)
+                    factory.createSuccessBulletin(text).show()
+                }
+                else -> {
+                    factory.createErrorBulletin(BalgramStrings.get(R.string.BalgramBadgesRefreshError)).show()
+                }
+            }
+        }
     }
 
     private fun handleResetClick() {

@@ -50,6 +50,8 @@ object BalgramUiConfig {
     private const val KEY_HIDE_STAR_REACTION = "hide_star_reaction"
     private const val KEY_DISABLE_STICKER_EFFECTS = "disable_sticker_effects"
     private const val KEY_HIDE_BOOST_COUNTER = "hide_boost_counter"
+    private const val KEY_HIDE_EXTERA_BADGES = "hide_extera_badges"
+    private const val KEY_HIDE_BALGRAM_BADGES = "hide_balgram_badges"
 
     private const val KEY_HIDE_PREMIUM = "hide_premium_and_stars"
     private const val KEY_HIDE_SETTINGS_ASK = "hide_settings_ask_question"
@@ -88,6 +90,8 @@ object BalgramUiConfig {
     @Volatile private var _hideStarReaction = false
     @Volatile private var _disableStickerEffects = false
     @Volatile private var _hideBoostCounter = false
+    @Volatile private var _hideExteraBadges = false
+    @Volatile private var _hideBalgramBadges = false
 
     @Volatile private var _hidePremiumAndStars = false
     @Volatile private var _hideSettingsAskQuestion = false
@@ -136,6 +140,8 @@ object BalgramUiConfig {
             _hideStarReaction = p.getBoolean(KEY_HIDE_STAR_REACTION, false)
             _disableStickerEffects = p.getBoolean(KEY_DISABLE_STICKER_EFFECTS, false)
             _hideBoostCounter = p.getBoolean(KEY_HIDE_BOOST_COUNTER, false)
+            _hideExteraBadges = p.getBoolean(KEY_HIDE_EXTERA_BADGES, false)
+            _hideBalgramBadges = p.getBoolean(KEY_HIDE_BALGRAM_BADGES, false)
 
             _hidePremiumAndStars = p.getBoolean(KEY_HIDE_PREMIUM, false)
             _hideSettingsAskQuestion = p.getBoolean(KEY_HIDE_SETTINGS_ASK, false)
@@ -391,6 +397,28 @@ object BalgramUiConfig {
             if (_hideBoostCounter == value) return
             _hideBoostCounter = value
             putBool(KEY_HIDE_BOOST_COUNTER, value)
+            notifyChanged()
+        }
+
+    @JvmStatic
+    var hideExteraBadges: Boolean
+        get() { ensureLoaded(); return _hideExteraBadges }
+        set(value) {
+            ensureLoaded()
+            if (_hideExteraBadges == value) return
+            _hideExteraBadges = value
+            putBool(KEY_HIDE_EXTERA_BADGES, value)
+            notifyChanged()
+        }
+
+    @JvmStatic
+    var hideBalgramBadges: Boolean
+        get() { ensureLoaded(); return _hideBalgramBadges }
+        set(value) {
+            ensureLoaded()
+            if (_hideBalgramBadges == value) return
+            _hideBalgramBadges = value
+            putBool(KEY_HIDE_BALGRAM_BADGES, value)
             notifyChanged()
         }
 

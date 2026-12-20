@@ -246,7 +246,20 @@
     <string name="BalgramUiHideStarReaction">Звезда в реакциях</string>
     <string name="BalgramUiDisableStickerEffects">Эффекты стикеров</string>
     <string name="BalgramUiHideBoostCounter">Счётчик голосов</string>
+    <string name="BalgramUiHideBadgesGroup">Скрыть значки</string>
+    <string name="BalgramUiHideExteraBadges">Значки exteraGram</string>
+    <string name="BalgramUiHideBalgramBadges">Значки balGram</string>
     <string name="BalgramUiHideSettingsSectionsHeader">Скрытие разделов настроек</string>
     <string name="BalgramUiHidePremiumAndStars">Премиум и Stars</string>
     <string name="BalgramUiHidePremiumAndStarsSub">Баланс и карточки, промо-баннеры, Premium, Звёзды, Заработанные GRAM, Wallet, Business, подарки и бусты</string>
+    <string name="BalgramBadgesToggle">Значки balGram</string>
+    <string name="BalgramBadgesToggleSub">Показывать значки пользователей и официальных каналов balGram</string>
+    <string name="BalgramBadgesRefresh">Обновить значки</string>
+    <string name="BalgramBadgesRefreshSub">Скачать актуальный реестр значков</string>
+    <string name="BalgramBadgesRefreshing">Обновление значков…</string>
+    <string name="BalgramBadgesRefreshed">Значки обновлены: %1$d</string>
+    <string name="BalgramBadgesRefreshNotModified">Значки уже актуальны (%1$d)</string>
+    <string name="BalgramBadgesRefreshError">Не удалось обновить значки</string>
+    <string name="BalgramBadgeDefaultUserText">Пользователь balGram</string>
+    <string name="BalgramBadgeDefaultChatText">Официальный канал balGram</string>
 </resources>

@@ -17306,11 +17306,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 } else if (currentNameStatus instanceof Long) {
                     currentNameStatusDrawable.set((long) currentNameStatus, false);
                 } else if (currentNameStatus instanceof BadgeDTO badge) {
-                    currentNameStatusDrawable.set(badge.getDocumentId(), false);
+                    com.balgram.badges.BalgramBadgesController.applyBadge(currentNameStatusDrawable, badge, false);
                 } else if (currentNameStatus instanceof Drawable) {
                     currentNameStatusDrawable.set((Drawable) currentNameStatus, false);
                 }
-                currentNameStatusDrawable.setParticles(currentNameStatus instanceof BadgeDTO, false, 5);
+                currentNameStatusDrawable.setParticles(currentNameStatus instanceof BadgeDTO badge && badge.getDocumentId() != 0, false, 5);
             }
             if (currentNameEmojiStatusDrawable == null && currentNameBotVerificationId != 0) {
                 currentNameEmojiStatusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(this, true, dp(18));

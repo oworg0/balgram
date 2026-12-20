@@ -49,7 +49,7 @@ public class StatusBadgeComponent {
             statusDrawable.set(DialogObject.getEmojiStatusDocumentId(user.emoji_status), animated);
             statusDrawable.setColor(colorFilter);
         } else if (badge != null) {
-            statusDrawable.set(badge.getDocumentId(), animated);
+            com.balgram.badges.BalgramBadgesController.applyBadge(statusDrawable, badge, animated);
             statusDrawable.setColor(colorFilter);
         } else if (user != null && user.premium) {
             statusDrawable.set(PremiumGradient.getInstance().premiumStarDrawableMini, animated);

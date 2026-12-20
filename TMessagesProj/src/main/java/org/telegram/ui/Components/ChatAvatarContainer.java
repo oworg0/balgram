@@ -1063,8 +1063,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             rightDrawableIsScamOrVerified = true;
         }
         if (badge != null) {
-            emojiStatusDrawable2.set(badge.getDocumentId(), animated);
-            emojiStatusDrawable2.setParticles(true, false);
+            com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatusDrawable2, badge, animated);
             emojiStatusDrawable2.setColor(getThemedColor(Theme.key_profile_verifiedBackground));
             if (hasStatus && !statusIcons.isEmpty()) {
                 statusIcons.remove(statusIcons.size() - 1);
@@ -1114,6 +1113,11 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         }
         titleTextView.setRightDrawable(drawable1);
         titleTextView.setRightDrawable2(drawable2);
+        org.telegram.tgnet.TLObject badgePeer = parentFragment != null ? (parentFragment.getCurrentChat() != null ? parentFragment.getCurrentChat() : parentFragment.getCurrentUser()) : null;
+        boolean balgramBadgeClick = badge != null && parentFragment != null && com.balgram.badges.BalgramBadgesController.hasBadge(badgePeer);
+        View.OnClickListener badgeListener = balgramBadgeClick ? v -> com.balgram.badges.BalgramBadgesController.tryShowBadgeBulletin(parentFragment, badgePeer, resourcesProvider, parentFragment.getCurrentAccount(), null) : null;
+        titleTextView.setRightDrawableOnClick(drawable1 == emojiStatusDrawable2 ? badgeListener : null);
+        titleTextView.setRightDrawable2OnClick(drawable2 == emojiStatusDrawable2 ? badgeListener : null);
         checkActionBar(animated);
     }
 

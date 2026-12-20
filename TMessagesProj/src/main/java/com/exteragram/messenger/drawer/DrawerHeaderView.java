@@ -362,8 +362,7 @@ public class DrawerHeaderView extends FrameLayout {
             return null;
         }
 
-        exteraBadgeDrawable.set(badge.getDocumentId(), animated);
-        exteraBadgeDrawable.setParticles(showParticles, animated);
+        com.balgram.badges.BalgramBadgesController.applyBadge(exteraBadgeDrawable, badge, animated, showParticles);
         exteraBadgeDrawable.setColor(statusColor);
         return exteraBadgeDrawable;
     }

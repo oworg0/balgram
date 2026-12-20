@@ -15,6 +15,8 @@
 package com.exteragram.messenger.badges
 
 import android.widget.FrameLayout
+import com.balgram.badges.BalgramBadgesController
+import com.balgram.ui.BalgramUiConfig
 import com.exteragram.messenger.api.ApiController
 import com.exteragram.messenger.api.db.ExteraDatabase
 import com.exteragram.messenger.api.dto.BadgeDTO
@@ -97,6 +99,10 @@ object BadgesController {
     @JvmOverloads
     fun getBadge(obj: TLObject? = UserConfig.getInstance(UserConfig.selectedAccount).currentUser): BadgeDTO? {
         try {
+            BalgramBadgesController.getBadge(obj)?.let { return it }
+            if (BalgramUiConfig.hideExteraBadges) {
+                return null
+            }
             val (id, isUser) = when (obj) {
                 is TLRPC.User -> obj.id to true
                 is TLRPC.Chat -> obj.id to false
@@ -232,6 +238,9 @@ object BadgesController {
         enterFrom: SupporterEnterFrom? = null
     ) {
         user ?: return
+        if (BalgramBadgesController.tryShowBadgeBulletin(fragment, user, resourcesProvider, fragment.currentAccount)) {
+            return
+        }
         val isDev = isDeveloper(user)
         if (!isDev && user.id == UserConfig.getInstance(fragment.currentAccount).clientUserId && isSupporter(user.id)) {
             SupporterBottomSheet.showAlert(fragment, null, resourcesProvider, enterFrom)
@@ -273,6 +282,9 @@ object BadgesController {
         showButton: Boolean? = null
     ) {
         chat ?: return
+        if (BalgramBadgesController.tryShowBadgeBulletin(fragment, chat, resourcesProvider, account, containerLayout)) {
+            return
+        }
         val isExtera = isExtera(chat)
         val isTrusted = isTrusted(chat.id)
         val fallbackText = if (isExtera) {

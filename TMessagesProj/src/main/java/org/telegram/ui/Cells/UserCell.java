@@ -723,8 +723,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
         var badge = BadgesController.INSTANCE.getBadge(currentUser);
 
         if (badge != null) {
-            emojiStatus2.set(badge.getDocumentId(), false);
-            emojiStatus2.setParticles(true, false);
+            com.balgram.badges.BalgramBadgesController.applyBadge(emojiStatus2, badge, false);
             emojiStatus2.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
             rightIcons.add(emojiStatus2);
         }

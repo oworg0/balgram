@@ -5898,7 +5898,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (!inputSet.isEmpty() && inputSet.get(0) == null)
                         inputSet.remove(0);
 
-                    if (badge != null) {
+                    if (badge != null && badge.getDocumentId() != 0) {
                         var emojiSet = AnimatedEmojiDrawable.findStickerSet(currentAccount, badge.getDocumentId());
                         if (emojiSet != null && emojiSet.short_name != "exteraBadges")
                             inputSet.add(emojiSet);
@@ -12070,8 +12070,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 badgeDrawable.attach();
             }
         }
-        badgeDrawable.set(badge.getDocumentId(), animated);
-        badgeDrawable.setParticles(true, animated);
+        com.balgram.badges.BalgramBadgesController.applyBadge(badgeDrawable, badge, animated);
         updateEmojiStatusDrawableColor();
         return badgeDrawable;
     }
@@ -12515,7 +12514,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     final SimpleTextView badgeTextView = nameTextView;
                     final Drawable badgeTextDrawable = badgeDrawable;
                     Runnable onClick = () -> {
-                        if ((isSettings() || myProfile) && BadgesController.INSTANCE.canChangeBadge()) {
+                        if (!com.balgram.badges.BalgramBadgesController.hasBadge(user) && (isSettings() || myProfile) && BadgesController.INSTANCE.canChangeBadge()) {
                             SupporterBadgeEditSheet.show(ProfileActivity.this, null);
                             return;
                         }

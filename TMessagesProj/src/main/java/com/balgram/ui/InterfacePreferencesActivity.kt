@@ -4,6 +4,8 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import com.balgram.badges.BalgramBadgesConfig
+import com.balgram.badges.BalgramBadgesController
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.disableGreetingSticker
 import com.exteragram.messenger.hideAllChats
@@ -49,6 +51,7 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
         HIDE_CALLS,
         HIDE_GIFTS,
         HIDE_SIMILAR_CHANNELS,
+        SHOW_BALGRAM_BADGES,
 
         HIDE_AI,
         HIDE_AI_EDITOR,
@@ -61,6 +64,10 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
         HIDE_STAR_REACTION,
         DISABLE_STICKER_EFFECTS,
         HIDE_BOOST_COUNTER,
+
+        HIDE_BADGES,
+        HIDE_EXTERA_BADGES,
+        HIDE_BALGRAM_BADGES,
 
         HIDE_PREMIUM,
         HIDE_SETTINGS_ITEMS;
@@ -156,6 +163,38 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
                 getter = { BalgramUiConfig.hideBoostCounter },
                 setter = { BalgramUiConfig.hideBoostCounter = it },
                 text = BalgramStrings.get(R.string.BalgramUiHideBoostCounter),
+            )
+        }
+    }
+
+    private val badgesGroup by lazy {
+        SwitchGroup(
+            fragment = this,
+            id = Item.HIDE_BADGES.id,
+            title = BalgramStrings.get(R.string.BalgramUiHideBadgesGroup),
+            searchable = false,
+        ).apply {
+            onChanged {
+                BalgramBadgesController.notifyBadgesChanged()
+                notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+                parentLayout?.rebuildFragments(0)
+            }
+            add(
+                enum = Item.HIDE_EXTERA_BADGES,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideExteraBadges },
+                setter = { BalgramUiConfig.hideExteraBadges = it },
+                text = BalgramStrings.get(R.string.BalgramUiHideExteraBadges),
+            )
+            add(
+                enum = Item.HIDE_BALGRAM_BADGES,
+                textRes = 0,
+                getter = { BalgramUiConfig.hideBalgramBadges || !BalgramBadgesConfig.enabled },
+                setter = {
+                    BalgramUiConfig.hideBalgramBadges = it
+                    BalgramBadgesConfig.enabled = !it
+                },
+                text = BalgramStrings.get(R.string.BalgramUiHideBalgramBadges),
             )
         }
     }
@@ -281,12 +320,21 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
                 BalgramUiConfig.hideSimilarChannels,
             )
         )
+        items.add(
+            uCheck(
+                Item.SHOW_BALGRAM_BADGES.id,
+                BalgramStrings.get(R.string.BalgramBadgesToggle),
+                BalgramBadgesConfig.enabled && !BalgramUiConfig.hideBalgramBadges,
+                subtext = BalgramStrings.get(R.string.BalgramBadgesToggleSub),
+            )
+        )
         items.add(UItem.asShadow(null))
 
         // Category 4: AI, Premium and extra items
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatClutter)))
         aiGroup.fill(items)
         premiumElementsGroup.fill(items)
+        badgesGroup.fill(items)
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiHideSettingsSectionsHeader)))
@@ -364,6 +412,15 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
                 toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hideSimilarChannels = it }
                 parentLayout?.rebuildFragments(0)
             }
+            Item.SHOW_BALGRAM_BADGES -> {
+                toggleBooleanSettingAndRefresh(item) {
+                    BalgramBadgesConfig.enabled = it
+                    BalgramUiConfig.hideBalgramBadges = !it
+                }
+                BalgramBadgesController.notifyBadgesChanged()
+                listView.adapter?.update(true)
+                parentLayout?.rebuildFragments(0)
+            }
 
             Item.HIDE_AI,
             Item.HIDE_AI_EDITOR,
@@ -376,6 +433,10 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
             Item.HIDE_STAR_REACTION,
             Item.DISABLE_STICKER_EFFECTS,
             Item.HIDE_BOOST_COUNTER -> premiumElementsGroup.onClick(item)
+
+            Item.HIDE_BADGES,
+            Item.HIDE_EXTERA_BADGES,
+            Item.HIDE_BALGRAM_BADGES -> badgesGroup.onClick(item)
 
             Item.HIDE_PREMIUM -> {
                 toggleBooleanSettingAndRefresh(item) { BalgramUiConfig.hidePremiumAndStars = it }

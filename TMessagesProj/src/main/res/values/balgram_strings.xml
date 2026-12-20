@@ -257,7 +257,20 @@
     <string name="BalgramUiHideStarReaction">Star reaction</string>
     <string name="BalgramUiDisableStickerEffects">Sticker effects</string>
     <string name="BalgramUiHideBoostCounter">Boost counter</string>
+    <string name="BalgramUiHideBadgesGroup">Hide badges</string>
+    <string name="BalgramUiHideExteraBadges">exteraGram badges</string>
+    <string name="BalgramUiHideBalgramBadges">balGram badges</string>
     <string name="BalgramUiHideSettingsSectionsHeader">Hide settings sections</string>
     <string name="BalgramUiHidePremiumAndStars">Premium and Stars</string>
     <string name="BalgramUiHidePremiumAndStarsSub">Balance cards, promo banners, Premium, Stars, GRAM earnings, Wallet, Business, gifts and boosts</string>
+    <string name="BalgramBadgesToggle">balGram badges</string>
+    <string name="BalgramBadgesToggleSub">Show custom badges for balGram users and official channels</string>
+    <string name="BalgramBadgesRefresh">Refresh badges</string>
+    <string name="BalgramBadgesRefreshSub">Download the latest badges registry</string>
+    <string name="BalgramBadgesRefreshing">Refreshing badges…</string>
+    <string name="BalgramBadgesRefreshed">Badges updated: %1$d</string>
+    <string name="BalgramBadgesRefreshNotModified">Badges are up to date (%1$d)</string>
+    <string name="BalgramBadgesRefreshError">Failed to refresh badges</string>
+    <string name="BalgramBadgeDefaultUserText">balGram user</string>
+    <string name="BalgramBadgeDefaultChatText">Official balGram channel</string>
 </resources>
