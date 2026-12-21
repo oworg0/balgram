@@ -14,6 +14,7 @@ import android.widget.TextView
 import com.balgram.badges.BalgramBadgesController
 import com.balgram.proxy.TgWsProxyConfig
 import com.balgram.proxy.TgWsProxyManager
+import com.balgram.updater.BalgramUpdater
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.telegram.messenger.AndroidUtilities
@@ -60,6 +61,7 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
         BASE,
         CHANNEL,
         UPDATES,
+        AUTO_UPDATE,
         REFRESH_BADGES,
         SOURCE,
         CRYPTO,
@@ -146,8 +148,18 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
                 Item.UPDATES,
                 BalgramStrings.get(R.string.BalgramInfoCheckUpdates),
                 icon = R.drawable.msg_download,
-                value = BalgramStrings.get(R.string.BalgramInfoCheckUpdatesSub),
+                value = BalgramStrings.get(R.string.BalgramUpdaterCheckSub),
                 searchable = false,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.AUTO_UPDATE,
+                BalgramStrings.get(R.string.BalgramUpdaterAutoCheck),
+                BalgramUpdater.autoCheckEnabled,
+                subtext = BalgramStrings.get(R.string.BalgramUpdaterAutoCheckSub),
+                searchable = false,
+                multiline = true,
             )
         )
         items.add(
@@ -218,7 +230,10 @@ class BalgramInfoPreferencesActivity : BasePreferencesActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             Item.CHANNEL.id -> openTelegramChannel(CHANNEL_USERNAME, CHANNEL_URL)
-            Item.UPDATES.id -> openTelegramChannel(UPDATES_USERNAME, UPDATES_URL)
+            Item.UPDATES.id -> BalgramUpdater.checkForUpdates(parentActivity, this, force = true)
+            Item.AUTO_UPDATE.id -> toggleBooleanSettingAndRefresh(item) {
+                BalgramUpdater.autoCheckEnabled = it
+            }
             Item.REFRESH_BADGES.id -> handleRefreshBadgesClick()
             Item.SOURCE.id -> openExternalUrl(SOURCE_URL)
             Item.CRYPTO.id -> showCryptoDialog()

@@ -9457,6 +9457,19 @@ public class MessagesController extends BaseController implements NotificationCe
         if ((messages == null || messages.isEmpty()) && taskId == 0) {
             return;
         }
+        // Telegram MTProto limits deleteMessages requests to 100 ids per batch.
+        if (taskId == 0 && !cacheOnly && messages.size() > 100 && encryptedChat == null) {
+            for (int start = 0; start < messages.size(); start += 100) {
+                int end = Math.min(start + 100, messages.size());
+                ArrayList<Integer> chunkIds = new ArrayList<>(messages.subList(start, end));
+                ArrayList<Long> chunkRandoms = null;
+                if (randoms != null && randoms.size() >= end) {
+                    chunkRandoms = new ArrayList<>(randoms.subList(start, end));
+                }
+                deleteMessages(chunkIds, chunkRandoms, null, dialogId, forAll, mode, false, 0, null, topicId, movedToScheduled, movedToScheduledMessageId);
+            }
+            return;
+        }
         ArrayList<Integer> toSend = null;
         long channelId;
         if (taskId == 0) {

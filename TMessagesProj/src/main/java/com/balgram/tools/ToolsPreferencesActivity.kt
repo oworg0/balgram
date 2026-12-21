@@ -15,6 +15,7 @@ class ToolsPreferencesActivity :
 
     enum class Item {
         UNLIMITED_PINS,
+        EXTENDED_SELECTION,
 
         TTS_ENABLE,
         TTS_SPEED,
@@ -123,6 +124,16 @@ class ToolsPreferencesActivity :
                 multiline = true,
             )
         )
+        items.add(
+            uCheck(
+                Item.EXTENDED_SELECTION,
+                BalgramStrings.get(R.string.BalgramToolsExtendedSelection),
+                BalgramToolsConfig.extendedMessageSelection,
+                subtext = BalgramStrings.get(R.string.BalgramToolsExtendedSelectionSub),
+                searchable = false,
+                multiline = true,
+            )
+        )
         items.add(UItem.asShadow(null))
 
         // Category 2: Text-to-Speech (TTS)
@@ -190,6 +201,9 @@ class ToolsPreferencesActivity :
             when (Item.entries[item.id - 1]) {
                 Item.UNLIMITED_PINS -> toggleBooleanSettingAndRefresh(item) {
                     BalgramToolsConfig.unlimitedLocalPins = it
+                }
+                Item.EXTENDED_SELECTION -> toggleBooleanSettingAndRefresh(item) {
+                    BalgramToolsConfig.extendedMessageSelection = it
                 }
                 Item.TTS_ENABLE -> toggleBooleanSettingAndRefresh(item) {
                     BalgramToolsConfig.ttsEnabled = it

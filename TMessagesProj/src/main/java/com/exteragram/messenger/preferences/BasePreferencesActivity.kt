@@ -63,6 +63,7 @@ abstract class BasePreferencesActivity : BaseFragment() {
     private var pinnedHeader: View? = null
     protected lateinit var layoutManager: LinearLayoutManager
     private var headerFadeView: View? = null
+    private var solidHeaderBackdrop: View? = null
     private var recyclerViewState: Parcelable? = null
 
     protected open val pinnedHeaderHeight = 48f
@@ -134,10 +135,33 @@ abstract class BasePreferencesActivity : BaseFragment() {
         simpleGlass.setViews(contentView, listView, null, resourceProvider)
 
         if (hasHeaderFade()) {
-            headerFadeView = View(context).apply {
-                background = simpleGlass.createActionBarFadeDrawable(this)
+            solidHeaderBackdrop = object : View(context), Theme.Colorable {
+                private val dividerPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    strokeWidth = 1f.coerceAtLeast(dp(0.5f).toFloat())
+                }
+                init {
+                    isClickable = false
+                    isFocusable = false
+                    updateColors()
+                }
+                override fun updateColors() {
+                    setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray))
+                    dividerPaint.color = Theme.multAlpha(getThemedColor(Theme.key_divider), 0.75f)
+                    invalidate()
+                }
+                override fun addColorKeys(colors: HashSet<Int>) {
+                    colors.add(Theme.key_windowBackgroundGray)
+                    colors.add(Theme.key_divider)
+                }
+                override fun onDraw(canvas: android.graphics.Canvas) {
+                    super.onDraw(canvas)
+                    if (height > 0) {
+                        val y = height - dividerPaint.strokeWidth * 0.5f
+                        canvas.drawLine(0f, y, width.toFloat(), y, dividerPaint)
+                    }
+                }
             }
-            contentView.addView(headerFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP))
+            contentView.addView(solidHeaderBackdrop, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP))
         }
 
         pinnedHeader?.let {
@@ -154,6 +178,7 @@ abstract class BasePreferencesActivity : BaseFragment() {
 
     internal fun updateHeaderFade() {
         headerFadeView?.let(baseSimpleGlass::updateActionBarFadeDrawable)
+        (solidHeaderBackdrop as? Theme.Colorable)?.updateColors()
     }
 
     override fun clearViews() {
@@ -167,17 +192,25 @@ abstract class BasePreferencesActivity : BaseFragment() {
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val barBottomHeight = actionBar.measuredHeight + getPinnedHeaderOffset()
             headerFadeView?.let {
-                val height = actionBar.measuredHeight + getPinnedHeaderOffset()
-                if (it.measuredHeight != height) {
-                    it.layoutParams.height = height
-                    it.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+                if (it.measuredHeight != barBottomHeight) {
+                    it.layoutParams.height = barBottomHeight
+                    it.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(barBottomHeight, MeasureSpec.EXACTLY))
+                }
+            }
+            solidHeaderBackdrop?.let {
+                val safeHeight = barBottomHeight.coerceAtLeast(topInset + ActionBar.getCurrentActionBarHeight())
+                if (it.measuredHeight != safeHeight) {
+                    it.layoutParams.height = safeHeight
+                    it.measure(MeasureSpec.makeMeasureSpec(measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(safeHeight, MeasureSpec.EXACTLY))
                 }
             }
         }
 
         override fun updateColors() {
             setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray))
+            (solidHeaderBackdrop as? Theme.Colorable)?.updateColors()
         }
     }
 
@@ -349,7 +382,7 @@ abstract class BasePreferencesActivity : BaseFragment() {
     }
 
     protected open fun getListTopPadding(topInset: Int): Int =
-        topInset + ActionBar.getCurrentActionBarHeight()
+        topInset + ActionBar.getCurrentActionBarHeight() + dp(4f)
 
     protected open fun createPinnedHeader(context: Context, glassFactory: BlurredBackgroundDrawableViewFactory): View? = null
 
@@ -388,6 +421,7 @@ abstract class BasePreferencesActivity : BaseFragment() {
         if (atTop) listView.scrollToPosition(0)
         updatePinnedHeaderPosition()
         headerFadeView?.requestLayout()
+        solidHeaderBackdrop?.requestLayout()
     }
 
     private fun updatePinnedHeaderPosition() {

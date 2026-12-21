@@ -6325,13 +6325,21 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
-        if (!force) {
-            long now = System.currentTimeMillis();
-            if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)
-                    || Math.abs(now - ExteraConfig.getUpdateScheduleTimestamp()) < TimeUnit.HOURS.toMillis(1)) {
-                return;
-            }
+        if (SharedConfig.pendingAppUpdate != null) {
+            SharedConfig.pendingAppUpdate = null;
+            SharedConfig.saveConfig();
+            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable);
         }
+        if (force) {
+            com.balgram.updater.BalgramUpdater.checkForUpdates(LaunchActivity.this, getLastFragment(), true, () -> {
+                if (progress != null) {
+                    progress.end();
+                }
+            });
+        } else {
+            com.balgram.updater.BalgramUpdater.maybeCheckOnLaunch(LaunchActivity.this);
+        }
+        if (true) return;
         SharedConfig.lastUpdateCheckTime = System.currentTimeMillis();
         SharedConfig.saveConfig();
         final int accountNum = currentAccount;
@@ -6389,6 +6397,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void checkAppUpdateOld(boolean force, Browser.Progress progress) {
+        if (progress != null) {
+            progress.end();
+        }
+        return;
+    }
+
+    private void checkAppUpdateOldDisabled(boolean force, Browser.Progress progress) {
         if (!force && BuildVars.DEBUG_VERSION || !force && !BuildVars.CHECK_UPDATES) {
             return;
         }
@@ -7490,6 +7505,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         MessagesController.getInstance(currentAccount).sortDialogs(null);
         showLanguageAlert(false);
         com.balgram.crash.BalgramCrashHandler.checkAndShowCrashDialog(this);
+        com.balgram.updater.BalgramUpdater.resumePendingInstallIfPermitted(this);
         Utilities.stageQueue.postRunnable(() -> {
             ApplicationLoader.mainInterfacePausedStageQueue = false;
             ApplicationLoader.mainInterfacePausedStageQueueTime = System.currentTimeMillis();

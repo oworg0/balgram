@@ -24,6 +24,10 @@ object BalgramToolsConfig {
     private const val PREFS_NAME = "balgram_tools"
 
     private const val KEY_UNLIMITED_LOCAL_PINS = "unlimited_local_pins"
+    private const val KEY_EXTENDED_SELECTION = "extended_message_selection"
+
+    const val DEFAULT_MAX_SELECTED_MESSAGES = 100
+    const val EXTENDED_MAX_SELECTED_MESSAGES = 1000
 
     private const val KEY_TTS_ENABLED = "tts_enabled"
     private const val KEY_TTS_SPEED = "tts_speed"
@@ -45,6 +49,7 @@ object BalgramToolsConfig {
     private val listeners = CopyOnWriteArraySet<Listener>()
 
     @Volatile private var _unlimitedLocalPins = false
+    @Volatile private var _extendedMessageSelection = false
     @Volatile private var _ttsEnabled = false
     @Volatile private var _ttsSpeed = TTS_SPEED_100
 
@@ -72,6 +77,7 @@ object BalgramToolsConfig {
             if (loaded) return
             val p = prefs() ?: return
             _unlimitedLocalPins = p.getBoolean(KEY_UNLIMITED_LOCAL_PINS, false)
+            _extendedMessageSelection = p.getBoolean(KEY_EXTENDED_SELECTION, false)
             _ttsEnabled = p.getBoolean(KEY_TTS_ENABLED, false)
             _ttsSpeed = sanitizeSpeed(p.getFloat(KEY_TTS_SPEED, TTS_SPEED_100))
 
@@ -160,6 +166,25 @@ object BalgramToolsConfig {
             notifyChanged()
             BalgramLocalPins.refreshAllAccounts()
         }
+
+    @JvmStatic
+    var extendedMessageSelection: Boolean
+        get() {
+            ensureLoaded()
+            return _extendedMessageSelection
+        }
+        set(value) {
+            ensureLoaded()
+            if (_extendedMessageSelection == value) return
+            _extendedMessageSelection = value
+            putBoolean(KEY_EXTENDED_SELECTION, value)
+            notifyChanged()
+        }
+
+    @JvmStatic
+    fun getMaxSelectedMessages(): Int {
+        return if (extendedMessageSelection) EXTENDED_MAX_SELECTED_MESSAGES else DEFAULT_MAX_SELECTED_MESSAGES
+    }
 
     @JvmStatic
     var ttsEnabled: Boolean

@@ -379,4 +379,25 @@
     <string name="BalgramFontChangedMessage">Перезапустите экран, чтобы новый шрифт применился везде.</string>
     <string name="BalgramFontRestartNow">Перезапустить</string>
     <string name="BalgramFontLater">Позже</string>
+
+    <string name="BalgramUpdaterCheckSub">Релизы на GitHub</string>
+    <string name="BalgramUpdaterAutoCheck">Автопроверка обновлений с GitHub</string>
+    <string name="BalgramUpdaterAutoCheckSub">Проверять новые версии на github.com/oworg0/balgram раз в 12 часов</string>
+    <string name="BalgramUpdaterAvailableTitle">Доступен balGram %1$s</string>
+    <string name="BalgramUpdaterVersionInfo">Текущая: %1$s → Новая: %2$s (%3$s)</string>
+    <string name="BalgramUpdaterNoChangelog">Описание изменений не указано.</string>
+    <string name="BalgramUpdaterUpdateNow">Обновить</string>
+    <string name="BalgramUpdaterLater">Позже</string>
+    <string name="BalgramUpdaterSkipVersion">Пропустить версию</string>
+    <string name="BalgramUpdaterDownloading">Загрузка обновления…</string>
+    <string name="BalgramUpdaterCancel">Отмена</string>
+    <string name="BalgramUpdaterUpToDate">У вас установлена последняя версия balGram</string>
+    <string name="BalgramUpdaterCheckFailed">Не удалось проверить обновления на GitHub</string>
+    <string name="BalgramUpdaterDownloadFailed">Не удалось скачать APK обновления</string>
+    <string name="BalgramUpdaterPermissionTitle">Нужно разрешение на установку</string>
+    <string name="BalgramUpdaterPermissionMessage">Разрешите balGram установку из неизвестных источников для завершения обновления.</string>
+    <string name="BalgramUpdaterOpenSettings">Открыть настройки</string>
+
+    <string name="BalgramToolsExtendedSelection">Выделение более 100 сообщений</string>
+    <string name="BalgramToolsExtendedSelectionSub">Снимает ограничение на выбор 100 сообщений в чате (удаление и пересылка идут пачками по 100)</string>
 </resources>

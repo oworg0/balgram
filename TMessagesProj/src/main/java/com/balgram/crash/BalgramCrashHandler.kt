@@ -75,7 +75,7 @@ object BalgramCrashHandler {
         val version = try {
             BalgramHeaderCell.BALGRAM_VERSION_NAME
         } catch (_: Throwable) {
-            "1.0.1"
+            "1.0.2"
         }
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())
         val manufacturer = Build.MANUFACTURER ?: "unknown"

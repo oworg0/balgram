@@ -2055,7 +2055,7 @@ public class ChatActivity extends BaseFragment implements
                         return;
                     }
                     if (messageObject.contentType == 0) {
-                        limitReached = selected && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100;
+                        limitReached = selected && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= com.balgram.tools.BalgramToolsConfig.getMaxSelectedMessages();
                         RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                         if (holder != null && holder.itemView instanceof ChatMessageCell) {
                             processRowSelect(holder.itemView, false, x, y);
@@ -20803,7 +20803,7 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
             } else {
-                if (selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100) {
+                if (selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= com.balgram.tools.BalgramToolsConfig.getMaxSelectedMessages()) {
                     if (selectedMessagesCountTextView != null) {
                         selectedMessagesCountTextView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                         AndroidUtilities.shakeView(selectedMessagesCountTextView);

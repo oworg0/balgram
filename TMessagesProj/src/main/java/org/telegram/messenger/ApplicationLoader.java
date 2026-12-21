@@ -426,6 +426,10 @@ public class ApplicationLoader extends Application implements Provider {
         ProxyPingController.init();
         TgWsProxyManager.init();
         BalgramBadgesController.init();
+        if (SharedConfig.pendingAppUpdate != null) {
+            SharedConfig.pendingAppUpdate = null;
+            SharedConfig.saveConfig();
+        }
 
         // extera debug
         HeapMonitor.init();

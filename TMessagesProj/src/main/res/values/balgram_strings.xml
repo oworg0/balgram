@@ -390,4 +390,25 @@
     <string name="BalgramFontChangedMessage">Restart the activity to apply the new font across all screens.</string>
     <string name="BalgramFontRestartNow">Restart</string>
     <string name="BalgramFontLater">Later</string>
+
+    <string name="BalgramUpdaterCheckSub">GitHub Releases</string>
+    <string name="BalgramUpdaterAutoCheck">Auto-check GitHub updates</string>
+    <string name="BalgramUpdaterAutoCheckSub">Check github.com/oworg0/balgram for new versions every 12 hours</string>
+    <string name="BalgramUpdaterAvailableTitle">balGram %1$s available</string>
+    <string name="BalgramUpdaterVersionInfo">Current: %1$s → New: %2$s (%3$s)</string>
+    <string name="BalgramUpdaterNoChangelog">No release notes provided.</string>
+    <string name="BalgramUpdaterUpdateNow">Update</string>
+    <string name="BalgramUpdaterLater">Later</string>
+    <string name="BalgramUpdaterSkipVersion">Skip version</string>
+    <string name="BalgramUpdaterDownloading">Downloading update…</string>
+    <string name="BalgramUpdaterCancel">Cancel</string>
+    <string name="BalgramUpdaterUpToDate">You are using the latest version of balGram</string>
+    <string name="BalgramUpdaterCheckFailed">Could not check for updates on GitHub</string>
+    <string name="BalgramUpdaterDownloadFailed">Could not download update APK</string>
+    <string name="BalgramUpdaterPermissionTitle">Install permission required</string>
+    <string name="BalgramUpdaterPermissionMessage">Allow balGram to install unknown apps to finish updating.</string>
+    <string name="BalgramUpdaterOpenSettings">Open settings</string>
+
+    <string name="BalgramToolsExtendedSelection">Select more than 100 messages</string>
+    <string name="BalgramToolsExtendedSelectionSub">Removes the 100-message selection limit in chats (delete and forward are sent in batches of 100)</string>
 </resources>
