@@ -411,4 +411,80 @@
 
     <string name="BalgramToolsExtendedSelection">Select more than 100 messages</string>
     <string name="BalgramToolsExtendedSelectionSub">Removes the 100-message selection limit in chats (delete and forward are sent in batches of 100)</string>
+
+    <string name="BalgramAnimCat">Animations</string>
+    <string name="BalgramAnimSpeed">Animation speed</string>
+    <string name="BalgramAnimSpeed050">0.5x Faster</string>
+    <string name="BalgramAnimSpeed075">0.75x</string>
+    <string name="BalgramAnimSpeed100">1.0x Default</string>
+    <string name="BalgramAnimSpeed125">1.25x</string>
+    <string name="BalgramAnimSpeed150">1.5x Smoother</string>
+    <string name="BalgramAnimSpring">Spring physics</string>
+    <string name="BalgramAnimSpringSub">Synced with exteraGram spring screen transitions</string>
+    <string name="BalgramAnimSmoothScroll">Smooth list scrolling</string>
+    <string name="BalgramAnimSmoothScrollSub">Adaptive bounce overscroll in balGram settings and lists</string>
+    <string name="BalgramAnimDisableChatBg">Disable chat background animation</string>
+    <string name="BalgramAnimDisableChatBgSub">Turns off animated wallpaper motion and holiday effects to save battery</string>
+    <string name="BalgramAnimDisableReactions">Disable reaction animations</string>
+    <string name="BalgramAnimDisableReactionsSub">Static reactions for better FPS on low-end devices</string>
+    <string name="BalgramAnimDisableHeavyPremium">Disable heavy premium effects</string>
+    <string name="BalgramAnimDisableHeavyPremiumSub">Disables particle effects, delete animation and premium emoji loops in chat</string>
+    <string name="BalgramAnimReset">Reset animation settings</string>
+    <string name="BalgramAnimResetDone">Animation settings reset</string>
+    <string name="BalgramAnimInfo">Speed scaling applies to screen transitions and dialogs without altering global system animators.</string>
+
+    <string name="BalgramSttCat">Voice transcription (STT)</string>
+    <string name="BalgramSttEnable">Alternative voice transcription</string>
+    <string name="BalgramSttEnableSub">Use external API instead of Telegram Premium for voice and video messages</string>
+    <string name="BalgramSttProvider">Provider</string>
+    <string name="BalgramSttProviderGroq">Groq Whisper (free API key)</string>
+    <string name="BalgramSttApiKey">API key</string>
+    <string name="BalgramSttApiKeySub">Stored locally and sent only to Groq. Get a free key at console.groq.com</string>
+    <string name="BalgramSttApiKeyNotSet">Not set</string>
+    <string name="BalgramSttApiKeyDialogHint">Create a free API key at console.groq.com → API Keys and paste it below. It stays strictly on this device.</string>
+    <string name="BalgramSttApiKeySaved">API key saved</string>
+    <string name="BalgramSttLanguage">Recognition language</string>
+    <string name="BalgramSttLangAuto">Auto</string>
+    <string name="BalgramSttLangRu">Русский</string>
+    <string name="BalgramSttLangEn">English</string>
+    <string name="BalgramSttHint">When enabled, tap the A→ button or choose “Transcribe” in the message menu. Results are cached locally so scrolling never repeats requests.</string>
+    <string name="BalgramSttTranscribeAction">Transcribe</string>
+    <string name="BalgramSttHideTranscription">Hide transcription</string>
+    <string name="BalgramSttErrorNoKey">Groq API key is not set. Add it in balGram → Tools → Voice transcription.</string>
+    <string name="BalgramSttErrorInvalidKey">Invalid Groq API key (401/403). Check your key in Tools.</string>
+    <string name="BalgramSttErrorRateLimit">Groq API rate limit reached (429). Please wait and try again.</string>
+    <string name="BalgramSttErrorTooLarge">Audio file exceeds Groq 25 MB limit.</string>
+    <string name="BalgramSttErrorFileMissing">Could not locate downloaded audio file.</string>
+    <string name="BalgramSttErrorEmpty">No speech detected in this message.</string>
+    <string name="BalgramSttErrorServer">Transcription server error</string>
+    <string name="BalgramSttErrorNetwork">Network error during transcription</string>
+
+    <string name="BalgramStatsToggle">Anonymous statistics</string>
+    <string name="BalgramStatsToggleSub">Helps count active users (DAU/MAU). No ID, phone number, device info, or IP — sent once a day</string>
+
+    <string name="BalgramAnimTransitionStyle">Transition style</string>
+    <string name="BalgramAnimStyleDefault">Standard (Telegram / exteraGram)</string>
+    <string name="BalgramAnimStyleIos">iOS (parallax + dim)</string>
+    <string name="BalgramAnimStyleFade">Fade</string>
+    <string name="BalgramAnimStyleZoom">Zoom + Fade</string>
+    <string name="BalgramAnimStyleSlideUp">Slide Up</string>
+    <string name="BalgramAnimStyleNone">No animation</string>
+
+    <string name="BalgramCurveEditorItem">Animation curve (graph)</string>
+    <string name="BalgramCurveEditorItemSub">Interactive curve and polyline editor with live preview</string>
+    <string name="BalgramCurveEditorTitle">Animation curve</string>
+    <string name="BalgramCurvePresetStandard">Standard</string>
+    <string name="BalgramCurvePresetEaseInOut">Ease In-Out</string>
+    <string name="BalgramCurvePresetFastOut">Fast Out</string>
+    <string name="BalgramCurvePresetOvershoot">Overshoot</string>
+    <string name="BalgramCurvePresetLinear">Linear</string>
+    <string name="BalgramCurvePresetCustom">Custom</string>
+    <string name="BalgramCurveModePolyline">Polyline</string>
+    <string name="BalgramCurveModeSmooth">Smooth curve</string>
+    <string name="BalgramCurvePreviewTitle">Preview</string>
+    <string name="BalgramCurvePreviewPlay">Play</string>
+    <string name="BalgramCurveAddPoint">+ Point</string>
+    <string name="BalgramCurveRemovePoint">− Point</string>
+    <string name="BalgramCurveReset">Reset</string>
+    <string name="BalgramCurveEditorHint">Drag points to shape the timing. Tap near the line to add a point, hold a point to remove it.</string>
 </resources>

@@ -77,6 +77,12 @@ class GhostModePreferencesActivity : BasePreferencesActivity(), GhostModeConfig.
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramGhostMode)
 
+    override fun createView(context: android.content.Context): View {
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        return view
+    }
+
     override fun onFragmentCreate(): Boolean {
         GhostModeConfig.addListener(this)
         return super.onFragmentCreate()

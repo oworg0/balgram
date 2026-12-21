@@ -7,6 +7,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.balgram.badges.BalgramBadgesConfig
 import com.balgram.badges.BalgramBadgesController
+import com.balgram.ui.animations.BalgramCurveEditorActivity
+import com.balgram.ui.animations.BalgramTransitionStyle
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.disableGreetingSticker
 import com.exteragram.messenger.hideAllChats
@@ -44,6 +46,16 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
         EMERALD_THEME,
         FONT_MODE,
         FONT_RESET,
+
+        ANIM_SPEED,
+        ANIM_TRANSITION_STYLE,
+        ANIM_CURVE_EDITOR,
+        ANIM_SPRING,
+        ANIM_SMOOTH_SCROLL,
+        ANIM_DISABLE_BG,
+        ANIM_DISABLE_REACTIONS,
+        ANIM_DISABLE_HEAVY_PREMIUM,
+        ANIM_RESET,
 
         BOTTOM_TABS,
         SETTINGS_LONG_PRESS,
@@ -212,6 +224,12 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramInterface)
 
+    override fun createView(context: android.content.Context): View {
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        return view
+    }
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         // Category 0: Theme & Fonts
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramThemeCat)))
@@ -253,6 +271,95 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
             )
         }
         items.add(UItem.asShadow(null))
+
+        // Category: Animations
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramAnimCat)))
+        items.add(
+            uButton(
+                Item.ANIM_SPEED.id,
+                BalgramStrings.get(R.string.BalgramAnimSpeed),
+                value = getAnimSpeedLabel(BalgramAnimationsConfig.speedScale),
+                icon = R.drawable.msg_speed,
+            )
+        )
+        items.add(
+            UItem.asSlideView(
+                Item.ANIM_SPEED.id + 1000,
+                arrayOf("0.5x", "0.75x", "1.0x", "1.25x", "1.5x"),
+                BalgramAnimationsConfig.speedIndex(),
+            ) { index ->
+                if (index in BalgramAnimationsConfig.SPEED_PRESETS.indices) {
+                    BalgramAnimationsConfig.speedScale = BalgramAnimationsConfig.SPEED_PRESETS[index]
+                    listView.adapter?.update(false)
+                }
+            }
+        )
+        items.add(
+            uButton(
+                Item.ANIM_TRANSITION_STYLE.id,
+                BalgramStrings.get(R.string.BalgramAnimTransitionStyle),
+                value = BalgramAnimationsConfig.transitionStyle.label(),
+                icon = R.drawable.msg_customize,
+            )
+        )
+        items.add(
+            uButton(
+                Item.ANIM_CURVE_EDITOR.id,
+                BalgramStrings.get(R.string.BalgramCurveEditorItem),
+                subtext = BalgramStrings.get(R.string.BalgramCurveEditorItemSub),
+                value = "${BalgramAnimationsConfig.curvePreset.label()} · ${BalgramAnimationsConfig.curveMode.label()}",
+                icon = R.drawable.msg_stats,
+            )
+        )
+        items.add(
+            uCheck(
+                Item.ANIM_SPRING.id,
+                BalgramStrings.get(R.string.BalgramAnimSpring),
+                BalgramAnimationsConfig.springPhysicsEnabled,
+                subtext = BalgramStrings.get(R.string.BalgramAnimSpringSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.ANIM_SMOOTH_SCROLL.id,
+                BalgramStrings.get(R.string.BalgramAnimSmoothScroll),
+                BalgramAnimationsConfig.smoothListScroll,
+                subtext = BalgramStrings.get(R.string.BalgramAnimSmoothScrollSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.ANIM_DISABLE_BG.id,
+                BalgramStrings.get(R.string.BalgramAnimDisableChatBg),
+                BalgramAnimationsConfig.disableChatBackgroundAnim,
+                subtext = BalgramStrings.get(R.string.BalgramAnimDisableChatBgSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.ANIM_DISABLE_REACTIONS.id,
+                BalgramStrings.get(R.string.BalgramAnimDisableReactions),
+                BalgramAnimationsConfig.disableReactionAnim,
+                subtext = BalgramStrings.get(R.string.BalgramAnimDisableReactionsSub),
+            )
+        )
+        items.add(
+            uCheck(
+                Item.ANIM_DISABLE_HEAVY_PREMIUM.id,
+                BalgramStrings.get(R.string.BalgramAnimDisableHeavyPremium),
+                BalgramAnimationsConfig.disableHeavyPremiumEffects,
+                subtext = BalgramStrings.get(R.string.BalgramAnimDisableHeavyPremiumSub),
+            )
+        )
+        items.add(
+            uButton(
+                Item.ANIM_RESET.id,
+                BalgramStrings.get(R.string.BalgramAnimReset),
+                icon = R.drawable.msg_reset,
+                red = true,
+            )
+        )
+        items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramAnimInfo)))
 
         // Category 1: Bottom navigation bar
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatBottomBar)))
@@ -425,6 +532,35 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
                 BalgramFontManager.resetCustomFont()
                 listView.adapter?.update(true)
                 showRestartForFontDialog()
+            }
+            Item.ANIM_SPEED -> showAnimSpeedDialog(item)
+            Item.ANIM_TRANSITION_STYLE -> showTransitionStyleDialog(item)
+            Item.ANIM_CURVE_EDITOR -> presentFragment(BalgramCurveEditorActivity())
+            Item.ANIM_SPRING -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramAnimationsConfig.springPhysicsEnabled = it }
+            }
+            Item.ANIM_SMOOTH_SCROLL -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramAnimationsConfig.smoothListScroll = it }
+            }
+            Item.ANIM_DISABLE_BG -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramAnimationsConfig.disableChatBackgroundAnim = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.ANIM_DISABLE_REACTIONS -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramAnimationsConfig.disableReactionAnim = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.ANIM_DISABLE_HEAVY_PREMIUM -> {
+                toggleBooleanSettingAndRefresh(item) { BalgramAnimationsConfig.disableHeavyPremiumEffects = it }
+                parentLayout?.rebuildFragments(0)
+            }
+            Item.ANIM_RESET -> {
+                BalgramAnimationsConfig.resetAll()
+                listView.adapter?.update(true)
+                BulletinFactory.of(this)
+                    .createSimpleBulletin(R.drawable.msg_reset, BalgramStrings.get(R.string.BalgramAnimResetDone))
+                    .show()
+                parentLayout?.rebuildFragments(0)
             }
             Item.BOTTOM_TABS -> showBottomTabsDialog()
             Item.SETTINGS_LONG_PRESS -> showSettingsLongPressDialog(item)
@@ -754,6 +890,52 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
             setNegativeButton(BalgramStrings.get(R.string.BalgramFontLater), null)
         }
         showDialog(builder.create())
+    }
+
+    private fun showTransitionStyleDialog(item: UItem) {
+        val styles = BalgramTransitionStyle.entries
+        val options = Array<CharSequence>(styles.size) { styles[it].label() }
+        val currentIdx = styles.indexOf(BalgramAnimationsConfig.transitionStyle).takeIf { it >= 0 } ?: 0
+        showListDialog(
+            item,
+            options,
+            BalgramStrings.get(R.string.BalgramAnimTransitionStyle),
+            currentIdx,
+        ) { selected ->
+            if (selected in styles.indices) {
+                BalgramAnimationsConfig.transitionStyle = styles[selected]
+                listView.adapter?.update(true)
+            }
+        }
+    }
+
+    private fun showAnimSpeedDialog(item: UItem) {
+        val options = arrayOf<CharSequence>(
+            BalgramStrings.get(R.string.BalgramAnimSpeed050),
+            BalgramStrings.get(R.string.BalgramAnimSpeed075),
+            BalgramStrings.get(R.string.BalgramAnimSpeed100),
+            BalgramStrings.get(R.string.BalgramAnimSpeed125),
+            BalgramStrings.get(R.string.BalgramAnimSpeed150),
+        )
+        showListDialog(
+            item,
+            options,
+            BalgramStrings.get(R.string.BalgramAnimSpeed),
+            BalgramAnimationsConfig.speedIndex(),
+        ) { selected ->
+            if (selected in BalgramAnimationsConfig.SPEED_PRESETS.indices) {
+                BalgramAnimationsConfig.speedScale = BalgramAnimationsConfig.SPEED_PRESETS[selected]
+                listView.adapter?.update(true)
+            }
+        }
+    }
+
+    private fun getAnimSpeedLabel(speed: Float): String = when (BalgramAnimationsConfig.speedIndex(speed)) {
+        0 -> BalgramStrings.get(R.string.BalgramAnimSpeed050)
+        1 -> BalgramStrings.get(R.string.BalgramAnimSpeed075)
+        3 -> BalgramStrings.get(R.string.BalgramAnimSpeed125)
+        4 -> BalgramStrings.get(R.string.BalgramAnimSpeed150)
+        else -> BalgramStrings.get(R.string.BalgramAnimSpeed100)
     }
 
     private fun getFontModeLabel(mode: Int): String = when (mode) {

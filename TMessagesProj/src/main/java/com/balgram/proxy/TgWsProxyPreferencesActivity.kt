@@ -27,6 +27,12 @@ class TgWsProxyPreferencesActivity : BasePreferencesActivity(), TgWsProxyManager
 
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramBypass)
 
+    override fun createView(context: android.content.Context): View {
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        return view
+    }
+
     override fun onFragmentCreate(): Boolean {
         TgWsProxyManager.addListener(this)
         return super.onFragmentCreate()

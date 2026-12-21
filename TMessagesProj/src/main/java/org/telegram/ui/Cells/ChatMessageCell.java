@@ -11805,6 +11805,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             (
                 VoiceRecognitionController.isCustomRecognitionEnabled()
                 ||
+                com.balgram.stt.BalgramSttManager.isEnabled()
+                ||
                 UserConfig.getInstance(currentAccount).isPremium()
                 ||
                 !TextUtils.isEmpty(currentMessageObject.messageOwner.voiceTranscription) &&

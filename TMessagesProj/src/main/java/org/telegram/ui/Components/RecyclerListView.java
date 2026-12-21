@@ -2293,7 +2293,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     public boolean dispatchTouchEvent(MotionEvent ev) {
         final int action = ev.getAction();
         if (action == MotionEvent.ACTION_DOWN) {
-            if (activeTouches == 0 && adaptiveOverScroll) {
+            if (activeTouches == 0 && adaptiveOverScroll && com.balgram.ui.BalgramAnimationsConfig.isSmoothListScroll()) {
                 setOverScrollMode(OVER_SCROLL_ALWAYS);
             }
             activeTouches++;

@@ -8,6 +8,7 @@ import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.widget.TextView
 import com.balgram.preferences.BalgramMenuCardCell
+import com.balgram.stats.BalgramStatsManager
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.telegram.messenger.R
@@ -35,6 +36,7 @@ class PrivacyPreferencesActivity :
         FORWARD_PROTECTED,
         HIDE_PHONE_SPOILER,
         BOT_ACCOUNT,
+        ANON_STATS,
         EXPORT_DB,
         IMPORT_DB,
         CLEAR_DB,
@@ -160,6 +162,16 @@ class PrivacyPreferencesActivity :
                 searchable = false,
             )
         )
+        items.add(
+            uCheck(
+                Item.ANON_STATS,
+                BalgramStrings.get(R.string.BalgramStatsToggle),
+                BalgramStatsManager.enabled,
+                subtext = BalgramStrings.get(R.string.BalgramStatsToggleSub),
+                searchable = false,
+                multiline = true,
+            )
+        )
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramPrivacyDbHeader)))
@@ -218,6 +230,9 @@ class PrivacyPreferencesActivity :
                     BalgramPrivacyConfig.hidePhoneSpoiler = it
                 }
                 Item.BOT_ACCOUNT.id -> openBotAccountDialog()
+                Item.ANON_STATS.id -> toggleBooleanSettingAndRefresh(item) {
+                    BalgramStatsManager.enabled = it
+                }
                 Item.EXPORT_DB.id -> launchExportDatabase()
                 Item.IMPORT_DB.id -> launchImportDatabase()
                 Item.CLEAR_DB.id -> showClearDatabaseDialog()

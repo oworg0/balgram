@@ -220,6 +220,9 @@ public class LiteMode {
             // always enabled for tablets
             return true;
         }
+        if (com.balgram.ui.BalgramAnimationsConfig.isLiteModeFlagBlocked(flag)) {
+            return false;
+        }
         return (getValue() & preprocessFlag(flag)) > 0;
     }
 

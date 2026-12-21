@@ -2108,14 +2108,14 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             appendOpenAnimator(true, animators);
             currentSheetAnimation.playTogether(animators);
             if (transitionFromRight) {
-                currentSheetAnimation.setDuration(250);
-                currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
+                currentSheetAnimation.setDuration(com.balgram.ui.BalgramAnimationsConfig.scaleDuration(250));
+                currentSheetAnimation.setInterpolator(com.balgram.ui.BalgramAnimationsConfig.getCurveInterpolatorOr(CubicBezierInterpolator.DEFAULT));
             } else {
-                currentSheetAnimation.setDuration(openDuration);
-                currentSheetAnimation.setInterpolator(openInterpolator);
+                currentSheetAnimation.setDuration(com.balgram.ui.BalgramAnimationsConfig.scaleDuration(openDuration));
+                currentSheetAnimation.setInterpolator(com.balgram.ui.BalgramAnimationsConfig.getCurveInterpolatorOr(openInterpolator));
             }
             currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
-            currentSheetAnimation.setInterpolator(openInterpolator);
+            currentSheetAnimation.setInterpolator(com.balgram.ui.BalgramAnimationsConfig.getCurveInterpolatorOr(openInterpolator));
             int finalAccount = currentAccount;
             notificationsLocker.lock();
             currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
@@ -2401,11 +2401,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 currentSheetAnimation.playTogether(animators);
 
                 if (transitionFromRight) {
-                    currentSheetAnimation.setDuration(200);
+                    currentSheetAnimation.setDuration(com.balgram.ui.BalgramAnimationsConfig.scaleDuration(200));
                     currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                 } else {
-                    currentSheetAnimation.setDuration(duration = 250);
-                    currentSheetAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
+                    currentSheetAnimation.setDuration(duration = com.balgram.ui.BalgramAnimationsConfig.scaleDuration(250));
+                    currentSheetAnimation.setInterpolator(com.balgram.ui.BalgramAnimationsConfig.getCurveInterpolatorOr(CubicBezierInterpolator.EASE_OUT));
                 }
                 currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override

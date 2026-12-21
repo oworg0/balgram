@@ -1,21 +1,40 @@
 package com.balgram.tools
 
+import android.content.Context
+import android.text.InputType
+import android.util.TypedValue
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.balgram.stt.BalgramSttConfig
+import com.balgram.stt.BalgramSttManager
 import com.balgram.utils.BalgramStrings
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import com.exteragram.messenger.preferences.SwitchGroup
+import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.AlertDialog
+import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Components.BulletinFactory
+import org.telegram.ui.Components.EditTextBoldCursor
+import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import java.util.ArrayList
 
 class ToolsPreferencesActivity :
     BasePreferencesActivity(),
-    BalgramToolsConfig.Listener {
+    BalgramToolsConfig.Listener,
+    BalgramSttConfig.Listener {
 
     enum class Item {
         UNLIMITED_PINS,
         EXTENDED_SELECTION,
+
+        STT_ENABLE,
+        STT_PROVIDER,
+        STT_API_KEY,
+        STT_LANGUAGE,
 
         TTS_ENABLE,
         TTS_SPEED,
@@ -90,12 +109,26 @@ class ToolsPreferencesActivity :
 
     override fun onFragmentCreate(): Boolean {
         BalgramToolsConfig.addListener(this)
+        BalgramSttConfig.addListener(this)
         return super.onFragmentCreate()
     }
 
     override fun onFragmentDestroy() {
         BalgramToolsConfig.removeListener(this)
+        BalgramSttConfig.removeListener(this)
         super.onFragmentDestroy()
+    }
+
+    override fun createView(context: Context): View {
+        val view = super.createView(context)
+        listView.setAdaptiveOverScroll()
+        return view
+    }
+
+    override fun onSttConfigChanged() {
+        if (!handlingLocalToggle && fragmentView != null) {
+            listView.adapter?.update(true)
+        }
     }
 
     override fun onResume() {
@@ -135,6 +168,46 @@ class ToolsPreferencesActivity :
             )
         )
         items.add(UItem.asShadow(null))
+
+        // Category 1.5: Speech-to-Text (STT)
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramSttCat)))
+        items.add(
+            uCheck(
+                Item.STT_ENABLE,
+                BalgramStrings.get(R.string.BalgramSttEnable),
+                BalgramSttConfig.enabled,
+                subtext = BalgramStrings.get(R.string.BalgramSttEnableSub),
+                searchable = false,
+                multiline = true,
+            )
+        )
+        items.add(
+            uButton(
+                Item.STT_PROVIDER.id,
+                BalgramStrings.get(R.string.BalgramSttProvider),
+                value = BalgramSttManager.getCurrentProvider().displayName(),
+                searchable = false,
+            )
+        )
+        val maskedKey = BalgramSttConfig.getMaskedApiKey()
+        items.add(
+            uButton(
+                Item.STT_API_KEY.id,
+                BalgramStrings.get(R.string.BalgramSttApiKey),
+                subtext = BalgramStrings.get(R.string.BalgramSttApiKeySub),
+                value = if (maskedKey.isNotEmpty()) maskedKey else BalgramStrings.get(R.string.BalgramSttApiKeyNotSet),
+                searchable = false,
+            )
+        )
+        items.add(
+            uButton(
+                Item.STT_LANGUAGE.id,
+                BalgramStrings.get(R.string.BalgramSttLanguage),
+                value = BalgramSttManager.getLanguageLabel(BalgramSttConfig.language),
+                searchable = false,
+            )
+        )
+        items.add(UItem.asShadow(BalgramStrings.get(R.string.BalgramSttHint)))
 
         // Category 2: Text-to-Speech (TTS)
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramToolsCatTts)))
@@ -205,6 +278,13 @@ class ToolsPreferencesActivity :
                 Item.EXTENDED_SELECTION -> toggleBooleanSettingAndRefresh(item) {
                     BalgramToolsConfig.extendedMessageSelection = it
                 }
+                Item.STT_ENABLE -> toggleBooleanSettingAndRefresh(item) {
+                    BalgramSttConfig.enabled = it
+                    parentLayout?.rebuildFragments(0)
+                }
+                Item.STT_PROVIDER -> showSttProviderDialog(item)
+                Item.STT_API_KEY -> showSttApiKeyDialog()
+                Item.STT_LANGUAGE -> showSttLanguageDialog(item)
                 Item.TTS_ENABLE -> toggleBooleanSettingAndRefresh(item) {
                     BalgramToolsConfig.ttsEnabled = it
                 }
@@ -231,6 +311,96 @@ class ToolsPreferencesActivity :
         } finally {
             handlingLocalToggle = false
         }
+    }
+
+    private fun showSttProviderDialog(item: UItem) {
+        val providers = BalgramSttManager.getProviders()
+        val labels = Array<CharSequence>(providers.size) { providers[it].displayName() }
+        val currentIdx = providers.indexOfFirst { it.id == BalgramSttConfig.providerId }
+            .takeIf { it >= 0 } ?: 0
+        showListDialog(
+            item,
+            labels,
+            BalgramStrings.get(R.string.BalgramSttProvider),
+            currentIdx,
+        ) { selected ->
+            if (selected in providers.indices) {
+                BalgramSttConfig.providerId = providers[selected].id
+                listView.adapter?.update(true)
+            }
+        }
+    }
+
+    private fun showSttLanguageDialog(item: UItem) {
+        val codes = arrayOf(
+            BalgramSttConfig.LANG_AUTO,
+            BalgramSttConfig.LANG_RU,
+            BalgramSttConfig.LANG_EN,
+        )
+        val labels = arrayOf<CharSequence>(
+            BalgramStrings.get(R.string.BalgramSttLangAuto),
+            BalgramStrings.get(R.string.BalgramSttLangRu),
+            BalgramStrings.get(R.string.BalgramSttLangEn),
+        )
+        val currentIdx = codes.indexOf(BalgramSttConfig.language).takeIf { it >= 0 } ?: 0
+        showListDialog(
+            item,
+            labels,
+            BalgramStrings.get(R.string.BalgramSttLanguage),
+            currentIdx,
+        ) { selected ->
+            if (selected in codes.indices) {
+                BalgramSttConfig.language = codes[selected]
+                listView.adapter?.update(true)
+            }
+        }
+    }
+
+    private fun showSttApiKeyDialog() {
+        val ctx = parentActivity ?: return
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24f), dp(8f), dp(24f), dp(4f))
+        }
+        val hintView = TextView(ctx).apply {
+            text = BalgramStrings.get(R.string.BalgramSttApiKeyDialogHint)
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
+            setTextColor(Theme.getColor(Theme.key_dialogTextGray3, resourceProvider))
+        }
+        container.addView(hintView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 10f))
+
+        val editText = EditTextBoldCursor(ctx).apply {
+            setText(BalgramSttConfig.groqApiKey)
+            hint = "gsk_..."
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            isSingleLine = true
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
+            setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resourceProvider))
+            setHintTextColor(Theme.getColor(Theme.key_dialogTextHint, resourceProvider))
+            setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourceProvider))
+            setCursorSize(dp(20f))
+            setCursorWidth(1.5f)
+            setSelection(text?.length ?: 0)
+        }
+        container.addView(editText, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+
+        val builder = AlertDialog.Builder(ctx, resourceProvider).apply {
+            setTitle(BalgramStrings.get(R.string.BalgramSttApiKey))
+            setView(container)
+            setPositiveButton(BalgramStrings.get(R.string.TgWsProxySave)) { _, _ ->
+                BalgramSttConfig.groqApiKey = editText.text?.toString()?.trim() ?: ""
+                listView.adapter?.update(true)
+                BulletinFactory.of(this@ToolsPreferencesActivity)
+                    .createSuccessBulletin(BalgramStrings.get(R.string.BalgramSttApiKeySaved))
+                    .show()
+            }
+            setNeutralButton(BalgramStrings.get(R.string.BalgramClearAction)) { _, _ ->
+                BalgramSttConfig.groqApiKey = ""
+                listView.adapter?.update(true)
+            }
+            setNegativeButton(BalgramStrings.get(R.string.TgWsProxyCancel), null)
+        }
+        showDialog(builder.create())
     }
 
     private fun showTtsSpeedDialog(item: UItem) {

@@ -1536,6 +1536,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         animationInProgress = false;
         containerView.setTranslationX(0);
         containerViewBack.setTranslationX(0);
+        containerView.setAlpha(1f);
+        containerViewBack.setAlpha(1f);
         containerView.setScaleX(1f);
         containerView.setScaleY(1f);
         containerView.setTranslationY(0f);
@@ -1656,17 +1658,21 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                             containerView.setTranslationX(dx / (float) getWidth() * (5 * dp(56)));
                             setInnerTranslationX(dx / (float) getWidth() * (5 * dp(56)));
                         } else {
-                            containerView.setTranslationX(dx);
-                            if (ExteraConfig.getSpringSwipeback()) {
-                                containerViewBack.setTranslationX(-(containerView.getMeasuredWidth() - dx) * 0.35f);
-                                float scale = AndroidUtilities.lerp(1f, SPRING_ROUTE_MIN_SCALE, Utilities.clamp01(dx / (float) containerView.getMeasuredWidth()));
-                                containerView.setScaleX(scale);
-                                containerView.setScaleY(scale);
-                                float verticalMargin = Math.max(0f, containerView.getMeasuredHeight() * (1f - scale) / 2f - dp(8));
-                                springRouteYRatio = Utilities.clamp((ev.getY() - startedTrackingY) / (containerView.getMeasuredHeight() / 2f), 1f, -1f);
-                                containerView.setTranslationY(springRouteYRatio * verticalMargin);
+                            if (com.balgram.ui.animations.BalgramTransitionHelper.applySwipeBackProgress(containerView, containerViewBack, dx, containerView.getMeasuredWidth(), containerView.getMeasuredHeight())) {
+                                setInnerTranslationX(dx);
+                            } else {
+                                containerView.setTranslationX(dx);
+                                if (ExteraConfig.getSpringSwipeback()) {
+                                    containerViewBack.setTranslationX(-(containerView.getMeasuredWidth() - dx) * 0.35f);
+                                    float scale = AndroidUtilities.lerp(1f, SPRING_ROUTE_MIN_SCALE, Utilities.clamp01(dx / (float) containerView.getMeasuredWidth()));
+                                    containerView.setScaleX(scale);
+                                    containerView.setScaleY(scale);
+                                    float verticalMargin = Math.max(0f, containerView.getMeasuredHeight() * (1f - scale) / 2f - dp(8));
+                                    springRouteYRatio = Utilities.clamp((ev.getY() - startedTrackingY) / (containerView.getMeasuredHeight() / 2f), 1f, -1f);
+                                    containerView.setTranslationY(springRouteYRatio * verticalMargin);
+                                }
+                                setInnerTranslationX(dx);
                             }
-                            setInnerTranslationX(dx);
                         }
                     }
                 } else if (ev != null && ev.getPointerId(0) == startedTrackingPointerId && (ev.getAction() == MotionEvent.ACTION_CANCEL || ev.getAction() == MotionEvent.ACTION_UP || ev.getAction() == MotionEvent.ACTION_POINTER_UP)) {
@@ -1724,7 +1730,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                             }
 
                             springForce.setFinalPosition(backAnimation ? 0f : SPRING_MULTIPLIER);
-                            springForce.setStiffness(SPRING_STIFFNESS);
+                            springForce.setStiffness(com.balgram.ui.BalgramAnimationsConfig.scaleSpringStiffness(SPRING_STIFFNESS));
                             springForce.setDampingRatio(1f);
 
                             float startVelocity = (velX / containerView.getMeasuredWidth()) * SPRING_MULTIPLIER;
@@ -1917,7 +1923,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
 
             springForce.setFinalPosition(backAnimation ? 0f : SPRING_MULTIPLIER);
-            springForce.setStiffness(SPRING_STIFFNESS);
+            springForce.setStiffness(com.balgram.ui.BalgramAnimationsConfig.scaleSpringStiffness(SPRING_STIFFNESS));
             springForce.setDampingRatio(1f);
 
             currentSpringAnimation.setStartVelocity(0);
@@ -1934,7 +1940,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
         if (!backAnimation) {
             distToMove = Math.abs(containerView.getMeasuredWidth() - x);
-            int duration = Math.max((int) (200.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 380 : 50);
+            int duration = com.balgram.ui.BalgramAnimationsConfig.scaleDuration(Math.max((int) (200.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 380 : 50));
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, (containerView.getMeasuredWidth() + (predictiveBackInProgress ? dp(56) : 0))).setDuration(duration),
@@ -1949,7 +1955,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
         } else {
             distToMove = x;
-            int duration = Math.max((int) (320.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 320 : 120);
+            int duration = com.balgram.ui.BalgramAnimationsConfig.scaleDuration(Math.max((int) (320.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 320 : 120));
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, 0).setDuration(duration),
@@ -2394,14 +2400,15 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     }
 
     private void startLayoutAnimation(final boolean open, final boolean first, final boolean preview) {
-        final boolean useAospTransition = !preview && ExteraConfig.getAospTransitions();
-        final boolean useSpringAnimation = ExteraConfig.getSpringAnimations();
+        final boolean useBalgramCustomStyle = !preview && com.balgram.ui.animations.BalgramTransitionHelper.isCustomStyleActive();
+        final boolean useAospTransition = !preview && !useBalgramCustomStyle && ExteraConfig.getAospTransitions();
+        final boolean useSpringAnimation = !useBalgramCustomStyle && ExteraConfig.getSpringAnimations();
         if (first) {
             animationProgress = 0.0f;
             lastFrameTime = System.nanoTime() / 1000000;
             if (useAospTransition) {
                 aospTransitionBackgroundDrawable = PredictiveBackAnimationHelper.getTransitionBackground(fragmentsStack, getLastFragment());
-                aospTransitionDuration = WindowTransitionAnimationHelper.getDuration();
+                aospTransitionDuration = com.balgram.ui.BalgramAnimationsConfig.scaleDuration(WindowTransitionAnimationHelper.getDuration());
             }
         }
         if (useSpringAnimation) {
@@ -2409,7 +2416,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 FloatValueHolder valueHolder = new FloatValueHolder(0);
                 SpringAnimation expandAnimation = new SpringAnimation(valueHolder)
                         .setSpring(new SpringForce(SPRING_MULTIPLIER)
-                                .setStiffness(open ? SPRING_STIFFNESS_PREVIEW : SPRING_STIFFNESS_PREVIEW_OUT)
+                                .setStiffness(com.balgram.ui.BalgramAnimationsConfig.scaleSpringStiffness(open ? SPRING_STIFFNESS_PREVIEW : SPRING_STIFFNESS_PREVIEW_OUT))
                                 .setDampingRatio(0.6f));
                 expandAnimation.addUpdateListener((animation, value, velocity) -> {
                     animationProgress = value / SPRING_MULTIPLIER;
@@ -2503,7 +2510,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 });
             }
             springForce.setFinalPosition(SPRING_MULTIPLIER);
-            springForce.setStiffness(preview ? open ? SPRING_STIFFNESS_PREVIEW : SPRING_STIFFNESS_PREVIEW_OUT : SPRING_STIFFNESS);
+            springForce.setStiffness(com.balgram.ui.BalgramAnimationsConfig.scaleSpringStiffness(preview ? open ? SPRING_STIFFNESS_PREVIEW : SPRING_STIFFNESS_PREVIEW_OUT : SPRING_STIFFNESS));
             springForce.setDampingRatio(preview ? 0.6f : 1f);
             currentSpringAnimation.setStartVelocity(0);
             currentSpringAnimation.start();
@@ -2527,7 +2534,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     dt = 18;
                 }
                 lastFrameTime = newTime;
-                float duration = useAospTransition ? aospTransitionDuration : preview && open ? 190.0f : 150.0f;
+                float duration = useBalgramCustomStyle ? com.balgram.ui.animations.BalgramTransitionHelper.getTransitionDurationMs() : useAospTransition ? aospTransitionDuration : com.balgram.ui.BalgramAnimationsConfig.scaleDuration(preview && open ? 190.0f : 150.0f);
                 animationProgress += dt / duration;
                 if (animationProgress > 1.0f) {
                     animationProgress = 1.0f;
@@ -2563,7 +2570,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     newFragment.setNavigationBarColor(color);
                 }
                 float interpolated;
-                if (useAospTransition) {
+                if (useBalgramCustomStyle) {
+                    interpolated = com.balgram.ui.BalgramAnimationsConfig.getCurveInterpolator().getInterpolation(animationProgress);
+                } else if (useAospTransition) {
                     interpolated = animationProgress;
                 } else if (preview) {
                     if (open) {
@@ -2572,9 +2581,12 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         interpolated = CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(animationProgress);
                     }
                 } else {
-                    interpolated = decelerateInterpolator.getInterpolation(animationProgress);
+                    interpolated = com.balgram.ui.BalgramAnimationsConfig.getCurveInterpolatorOr(decelerateInterpolator).getInterpolation(animationProgress);
                 }
-                if (useAospTransition) {
+                if (useBalgramCustomStyle) {
+                    com.balgram.ui.animations.BalgramTransitionHelper.applyProgress(containerView, containerViewBack, open, interpolated, getWidth() - getPaddingLeft() - getPaddingRight(), getHeight());
+                    invalidate();
+                } else if (useAospTransition) {
                     WindowTransitionAnimationHelper.apply(containerView, containerViewBack, open, interpolated);
                     invalidate();
                 } else if (open) {
@@ -2699,7 +2711,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (parentActivity.getCurrentFocus() != null && fragment.hideKeyboardOnShow() && !preview) {
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
-        boolean needAnimation = preview || !forceWithoutAnimation && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true);
+        boolean needAnimation = preview || !forceWithoutAnimation && !com.balgram.ui.animations.BalgramTransitionHelper.shouldDisableTransition() && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true);
         final boolean useSpringAnimation = ExteraConfig.getSpringAnimations();
 
         final BaseFragment currentFragment = !fragmentsStack.isEmpty() ? fragmentsStack.get(fragmentsStack.size() - 1) : null;
@@ -2917,7 +2929,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     animation = fragment.onCustomTransitionAnimation(true, () -> onAnimationEndCheck(false));
                 }
                 if (animation == null) {
-                    if (!preview && ExteraConfig.getAospTransitions()) {
+                    if (!preview && com.balgram.ui.animations.BalgramTransitionHelper.isCustomStyleActive()) {
+                        com.balgram.ui.animations.BalgramTransitionHelper.prepareOpen(containerView, containerViewBack, getWidth() - getPaddingLeft() - getPaddingRight(), getHeight());
+                    } else if (!preview && ExteraConfig.getAospTransitions()) {
                         containerView.setScaleX(1.0f);
                         containerView.setScaleY(1.0f);
                         WindowTransitionAnimationHelper.apply(containerView, containerViewBack, true, 0f);
@@ -3235,7 +3249,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             FloatValueHolder valueHolder = new FloatValueHolder(0);
             SpringAnimation expandAnimation = new SpringAnimation(valueHolder)
                     .setSpring(new SpringForce(SPRING_MULTIPLIER)
-                            .setStiffness(SPRING_STIFFNESS_PREVIEW_EXPAND)
+                            .setStiffness(com.balgram.ui.BalgramAnimationsConfig.scaleSpringStiffness(SPRING_STIFFNESS_PREVIEW_EXPAND))
                             .setDampingRatio(0.6f));
             expandAnimation.addUpdateListener((animation, value, velocity) -> {
                 var progress = value / SPRING_MULTIPLIER;
@@ -3345,7 +3359,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
         setInnerTranslationX(0);
-        boolean needAnimation = !forceNoAnimation && (inPreviewMode || transitionAnimationPreviewMode || animated && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true));
+        boolean needAnimation = !forceNoAnimation && !com.balgram.ui.animations.BalgramTransitionHelper.shouldDisableTransition() && (inPreviewMode || transitionAnimationPreviewMode || animated && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true));
         final BaseFragment currentFragment = fragmentsStack.get(fragmentsStack.size() - 1);
         BaseFragment previousFragment = null;
         if (fragmentsStack.size() > 1) {

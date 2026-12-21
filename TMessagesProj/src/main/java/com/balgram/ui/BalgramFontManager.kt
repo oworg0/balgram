@@ -44,6 +44,9 @@ object BalgramFontManager {
     @Volatile
     private var customTypefaceLoadAttempted = false
 
+    @Volatile
+    private var customFontFileExists: Boolean? = null
+
     private val styledCache = ConcurrentHashMap<Int, Typeface>()
     private val lock = Any()
 
@@ -67,7 +70,18 @@ object BalgramFontManager {
                 cachedMode = if (useSystemFonts) MODE_SYSTEM else MODE_TELEGRAM_DEFAULT
             }
             cachedFontName = p.getString(KEY_CUSTOM_FONT_NAME, "") ?: ""
+            customFontFileExists = checkCustomFontFileOnDisk()
             loaded = true
+        }
+    }
+
+    private fun checkCustomFontFileOnDisk(): Boolean {
+        val ctx = ApplicationLoader.applicationContext ?: return false
+        return try {
+            val file = File(ctx.filesDir, CUSTOM_FONT_FILE)
+            file.exists() && file.length() > 0L
+        } catch (_: Throwable) {
+            false
         }
     }
 
@@ -95,9 +109,11 @@ object BalgramFontManager {
 
     @JvmStatic
     fun hasCustomFontFile(): Boolean {
-        val ctx = ApplicationLoader.applicationContext ?: return false
-        val file = File(ctx.filesDir, CUSTOM_FONT_FILE)
-        return file.exists() && file.length() > 0L
+        customFontFileExists?.let { return it }
+        synchronized(lock) {
+            customFontFileExists?.let { return it }
+            return checkCustomFontFileOnDisk().also { customFontFileExists = it }
+        }
     }
 
     @JvmStatic
@@ -127,6 +143,7 @@ object BalgramFontManager {
         synchronized(lock) {
             cachedFontName = ""
             cachedMode = MODE_TELEGRAM_DEFAULT
+            customFontFileExists = false
             prefs()?.edit()
                 ?.putInt(KEY_MODE, MODE_TELEGRAM_DEFAULT)
                 ?.remove(KEY_CUSTOM_FONT_NAME)
@@ -251,6 +268,7 @@ object BalgramFontManager {
                 cachedMode = MODE_CUSTOM
                 baseCustomTypeface = validated
                 customTypefaceLoadAttempted = true
+                customFontFileExists = true
                 styledCache.clear()
                 prefs()?.edit()
                     ?.putInt(KEY_MODE, MODE_CUSTOM)

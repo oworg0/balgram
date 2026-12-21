@@ -215,7 +215,7 @@ public class TranscribeButton {
         boolean processClick, toOpen = !shouldBeOpen;
         if (!shouldBeOpen) {
             processClick = !loading;
-            if ((premium || canTranscribeTrial(parent.getMessageObject()) || VoiceRecognitionController.isCustomRecognitionEnabled()) && parent.getMessageObject().isSent()) {
+            if ((premium || canTranscribeTrial(parent.getMessageObject()) || VoiceRecognitionController.isCustomRecognitionEnabled() || com.balgram.stt.BalgramSttManager.isEnabled()) && parent.getMessageObject().isSent()) {
                 setLoading(true, true);
             }
         } else {
@@ -658,7 +658,8 @@ public class TranscribeButton {
         return (
             (transcribeOperationsByDialogPosition != null && (transcribeOperationsByDialogPosition.containsValue(messageObject) || transcribeOperationsByDialogPosition.containsKey((Integer) reqInfoHash(messageObject)))) ||
             (transcribeOperationsById != null && messageObject != null && messageObject.messageOwner != null && transcribeOperationsById.containsKey(messageObject.messageOwner.voiceTranscriptionId)) ||
-            messageObject != null && VoiceRecognitionController.getInstance().isRecognizing(messageObject.getDialogId(), messageObject.getId())
+            messageObject != null && VoiceRecognitionController.getInstance().isRecognizing(messageObject.getDialogId(), messageObject.getId()) ||
+            messageObject != null && com.balgram.stt.BalgramSttManager.isRecognizing(messageObject)
         );
     }
 
@@ -768,7 +769,14 @@ public class TranscribeButton {
                     }
                 };
 
-                if (VoiceRecognitionController.isCustomRecognitionEnabled() && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {
+                if (com.balgram.stt.BalgramSttManager.shouldIntercept(account)) {
+                    final int reqHash = reqInfoHash(messageObject);
+                    com.balgram.stt.BalgramSttManager.transcribe(messageObject, () -> {
+                        if (transcribeOperationsByDialogPosition != null) {
+                            transcribeOperationsByDialogPosition.remove(reqHash);
+                        }
+                    });
+                } else if (VoiceRecognitionController.isCustomRecognitionEnabled() && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {
                     MediaLoader.loadFiles(AccountInstance.getInstance(account), new ArrayList<>() {{
                         add(messageObject);
                     }}, count -> transcribeLocally(messageObject, requestDelegate));
@@ -927,7 +935,7 @@ public class TranscribeButton {
         if (messageObject == null || messageObject.messageOwner == null) {
             return false;
         }
-        if (VoiceRecognitionController.isCustomRecognitionEnabled()) {
+        if (VoiceRecognitionController.isCustomRecognitionEnabled() || com.balgram.stt.BalgramSttManager.isEnabled()) {
             return false;
         }
         if (isFreeTranscribeInChat(messageObject)) {

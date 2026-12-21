@@ -39,6 +39,7 @@ import androidx.work.Configuration.Provider;
 import com.balgram.badges.BalgramBadgesController;
 import com.balgram.crash.BalgramCrashHandler;
 import com.balgram.proxy.TgWsProxyManager;
+import com.balgram.stats.BalgramStatsManager;
 import com.exteragram.messenger.appicons.AppIconController;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.ProxyDisableCondition;
@@ -426,6 +427,7 @@ public class ApplicationLoader extends Application implements Provider {
         ProxyPingController.init();
         TgWsProxyManager.init();
         BalgramBadgesController.init();
+        BalgramStatsManager.init();
         if (SharedConfig.pendingAppUpdate != null) {
             SharedConfig.pendingAppUpdate = null;
             SharedConfig.saveConfig();

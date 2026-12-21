@@ -166,7 +166,7 @@ internal class BalgramHeaderCell(
         logoIcon.setImageDrawable(fgDrawable)
 
         titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider))
-        subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider))
+        subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider))
 
         val isDark = resourcesProvider?.isDark ?: Theme.isCurrentThemeDark()
         val accent = Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)
@@ -178,7 +178,7 @@ internal class BalgramHeaderCell(
 
     override fun addColorKeys(colors: HashSet<Int>) {
         colors.add(Theme.key_windowBackgroundWhiteBlackText)
-        colors.add(Theme.key_windowBackgroundWhiteGrayText)
+        colors.add(Theme.key_windowBackgroundWhiteGrayText2)
         colors.add(Theme.key_featuredStickers_addButton)
     }
 
@@ -319,6 +319,8 @@ internal class BalgramActionBarBackdrop(
         private val backdrop: BalgramActionBarBackdrop,
     ) {
         private val titleEasing = CubicBezierInterpolator.EASE_OUT_QUINT
+        private var lastBackdropAlpha = -1f
+        private var lastTitleAlpha = -1f
 
         fun update() {
             val barHeight = actionBar.height.takeIf { it > 0 }
@@ -346,11 +348,19 @@ internal class BalgramActionBarBackdrop(
                 }
             }
 
-            backdrop.alpha = scrollProgress
-            setActionBarTitleAlpha(titleProgress)
+            if (kotlin.math.abs(lastBackdropAlpha - scrollProgress) > 0.002f) {
+                lastBackdropAlpha = scrollProgress
+                backdrop.alpha = scrollProgress
+            }
+            if (kotlin.math.abs(lastTitleAlpha - titleProgress) > 0.002f) {
+                lastTitleAlpha = titleProgress
+                setActionBarTitleAlpha(titleProgress)
+            }
         }
 
         fun updateColors() {
+            lastBackdropAlpha = -1f
+            lastTitleAlpha = -1f
             backdrop.updateColors()
             update()
         }
@@ -384,6 +394,10 @@ class BalgramMenuCardCell(
     private val subtitleView: TextView
     private val chevronView: ChevronView
     private var currentAccent: Int = 0
+    private var lastAppliedAccent: Int = Int.MIN_VALUE
+    private var lastAppliedDark: Boolean? = null
+    private var lastTitleColor: Int = 0
+    private var lastSubtitleColor: Int = 0
     private var needDivider = false
     private val pressDownInterpolator = DecelerateInterpolator(1.6f)
     private val pressUpInterpolator = OvershootInterpolator(1.25f)
@@ -472,20 +486,36 @@ class BalgramMenuCardCell(
         needDivider = divider
         scaleX = 1f
         scaleY = 1f
-        updateColors()
+        updateColorsIfNeeded()
         invalidate()
     }
 
-    override fun updateColors() {
-        titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider))
-        subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider))
-        chevronView.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider))
-
+    private fun updateColorsIfNeeded() {
         val isDark = resourcesProvider?.isDark ?: Theme.isCurrentThemeDark()
         val accent = if (currentAccent != 0) currentAccent else Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)
+        val titleColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider)
+        val subtitleColor = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText2, resourcesProvider)
+        if (accent == lastAppliedAccent && isDark == lastAppliedDark && titleColor == lastTitleColor && subtitleColor == lastSubtitleColor) {
+            return
+        }
+        lastAppliedAccent = accent
+        lastAppliedDark = isDark
+        lastTitleColor = titleColor
+        lastSubtitleColor = subtitleColor
+
+        titleView.setTextColor(titleColor)
+        subtitleView.setTextColor(subtitleColor)
+        chevronView.setColor(subtitleColor)
+
         squircleBg.setColor(Theme.multAlpha(accent, if (isDark) 0.18f else 0.12f))
         squircleBg.setStroke(dp(0.5f), Theme.multAlpha(accent, if (isDark) 0.26f else 0.18f))
         iconView.colorFilter = PorterDuffColorFilter(accent, PorterDuff.Mode.SRC_IN)
+    }
+
+    override fun updateColors() {
+        lastAppliedAccent = Int.MIN_VALUE
+        lastAppliedDark = null
+        updateColorsIfNeeded()
     }
 
     override fun addColorKeys(colors: HashSet<Int>) {

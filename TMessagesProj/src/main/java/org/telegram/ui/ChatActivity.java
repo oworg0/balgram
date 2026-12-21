@@ -1498,6 +1498,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
     public final static int OPTION_BALGRAM_TTS = 210;
+    public final static int OPTION_BALGRAM_STT = 211;
 
     private final Client client = new Client.Builder().build();
 
@@ -2456,7 +2457,7 @@ public class ChatActivity extends BaseFragment implements
                 chatActivityEnterView.getEmojiView().onMessageSend();
             }
 
-            if (!getMessagesController().premiumFeaturesBlocked() && getMessagesController().transcribeAudioTrialWeeklyNumber <= 0 && !getMessagesController().didPressTranscribeButtonEnough() && !getUserConfig().isPremium() && !TextUtils.isEmpty(message) && messages != null && !VoiceRecognitionController.isCustomRecognitionEnabled()) {
+            if (!getMessagesController().premiumFeaturesBlocked() && getMessagesController().transcribeAudioTrialWeeklyNumber <= 0 && !getMessagesController().didPressTranscribeButtonEnough() && !getUserConfig().isPremium() && !TextUtils.isEmpty(message) && messages != null && !VoiceRecognitionController.isCustomRecognitionEnabled() && !com.balgram.stt.BalgramSttManager.isEnabled()) {
                 for (int i = 1; i < Math.min(5, messages.size()); ++i) {
                     MessageObject msg = messages.get(i);
                     if (msg != null && !msg.isOutOwner() && (msg.isVoice() || msg.isRoundVideo()) && msg.isContentUnread()) {
@@ -29823,7 +29824,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onBecomeFullyHidden() {
         hideTagSelector();
-        if (!getMessagesController().premiumFeaturesBlocked() && getMessagesController().transcribeAudioTrialWeeklyNumber <= 0 && !getMessagesController().didPressTranscribeButtonEnough() && !getUserConfig().isPremium() && messages != null && !VoiceRecognitionController.isCustomRecognitionEnabled()) {
+        if (!getMessagesController().premiumFeaturesBlocked() && getMessagesController().transcribeAudioTrialWeeklyNumber <= 0 && !getMessagesController().didPressTranscribeButtonEnough() && !getUserConfig().isPremium() && messages != null && !VoiceRecognitionController.isCustomRecognitionEnabled() && !com.balgram.stt.BalgramSttManager.isEnabled()) {
             for (int i = 0; i < messages.size(); ++i) {
                 MessageObject msg = messages.get(i);
                 if (msg != null && !msg.isOutOwner() && (msg.isVoice() || msg.isRoundVideo()) && !msg.isUnread() && (msg.isContentUnread() || ChatObject.isChannelAndNotMegaGroup(currentChat))) {
@@ -37476,6 +37477,9 @@ public class ChatActivity extends BaseFragment implements
                 break;
             case OPTION_BALGRAM_TTS:
                 com.balgram.tools.BalgramTtsController.handleMenuClick(this, selectedObject, selectedObjectGroup);
+                break;
+            case OPTION_BALGRAM_STT:
+                com.balgram.stt.BalgramSttManager.handleMenuClick(this, selectedObjectGroup != null ? selectedObjectGroup.findPrimaryMessageObject() : selectedObject);
                 break;
             case OPTION_SUGGESTION_ADD_OFFER:
             case OPTION_SUGGESTION_EDIT_PRICE: {
@@ -50245,6 +50249,7 @@ public class ChatActivity extends BaseFragment implements
             icons.add(R.drawable.outline_revert_24);
         }
         com.balgram.tools.BalgramTtsController.appendMenuOption(primaryMessage, items, options, icons, OPTION_BALGRAM_TTS);
+        com.balgram.stt.BalgramSttManager.appendMenuOption(primaryMessage, items, options, icons, OPTION_BALGRAM_STT);
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {

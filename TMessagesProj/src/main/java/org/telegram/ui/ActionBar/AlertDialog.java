@@ -393,7 +393,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             progressViewContainer.animate()
                 .scaleX(1f).scaleY(1f)
                 .setInterpolator(new OvershootInterpolator(1.3f))
-                .setDuration(190)
+                .setDuration(com.balgram.ui.BalgramAnimationsConfig.scaleDuration(190))
                 .start();
         }
         shownAt = System.currentTimeMillis();
@@ -1624,7 +1624,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             if (shadow[num] != null) {
                 shadowAnimation[num].playTogether(ObjectAnimator.ofInt(shadow[num], "alpha", show ? 255 : 0));
             }
-            shadowAnimation[num].setDuration(150);
+            shadowAnimation[num].setDuration(com.balgram.ui.BalgramAnimationsConfig.scaleDuration(150));
             shadowAnimation[num].addListener(new AnimatorListenerAdapter() {
                 @Override
                 public void onAnimationEnd(Animator animation) {

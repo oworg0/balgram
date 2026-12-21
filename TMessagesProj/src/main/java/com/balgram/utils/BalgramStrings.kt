@@ -15,10 +15,17 @@ import java.util.Locale
  */
 object BalgramStrings {
 
+    @Volatile private var lastLocaleKey: String? = null
+    @Volatile private var lastIsRussian: Boolean = false
+
     @JvmStatic
     fun isRussian(): Boolean {
         val code = resolveLanguageCode()
-        return code == "ru" || code.startsWith("ru-") || code.startsWith("ru_")
+        if (code == lastLocaleKey) return lastIsRussian
+        val ru = code == "ru" || code.startsWith("ru-") || code.startsWith("ru_")
+        lastLocaleKey = code
+        lastIsRussian = ru
+        return ru
     }
 
     @JvmStatic
@@ -38,15 +45,15 @@ object BalgramStrings {
             val lc = LocaleController.getInstance()
             val info = lc.currentLocaleInfo
             if (info != null) {
-                val candidates = arrayOf(info.shortName, info.baseLangCode, info.pluralLangCode)
-                for (c in candidates) {
-                    val v = c?.trim()?.lowercase(Locale.ROOT)
-                    if (!v.isNullOrEmpty()) return v
-                }
+                val s = info.shortName
+                if (!s.isNullOrBlank()) return s.trim().lowercase(Locale.ROOT)
+                val b = info.baseLangCode
+                if (!b.isNullOrBlank()) return b.trim().lowercase(Locale.ROOT)
+                val p = info.pluralLangCode
+                if (!p.isNullOrBlank()) return p.trim().lowercase(Locale.ROOT)
             }
-            lc.currentLocale?.language?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }?.let {
-                return it
-            }
+            val lang = lc.currentLocale?.language
+            if (!lang.isNullOrBlank()) return lang.trim().lowercase(Locale.ROOT)
         } catch (_: Throwable) {
         }
         return Locale.getDefault().language.lowercase(Locale.ROOT)
@@ -459,6 +466,77 @@ object BalgramStrings {
         R.string.BalgramUpdaterOpenSettings to "Открыть настройки",
         R.string.BalgramToolsExtendedSelection to "Выделение более 100 сообщений",
         R.string.BalgramToolsExtendedSelectionSub to "Снимает ограничение на выбор 100 сообщений в чате (удаление и пересылка идут пачками по 100)",
+        R.string.BalgramAnimCat to "Анимации",
+        R.string.BalgramAnimSpeed to "Скорость анимаций интерфейса",
+        R.string.BalgramAnimSpeed050 to "0.5x Быстрее",
+        R.string.BalgramAnimSpeed075 to "0.75x",
+        R.string.BalgramAnimSpeed100 to "1.0x По умолчанию",
+        R.string.BalgramAnimSpeed125 to "1.25x",
+        R.string.BalgramAnimSpeed150 to "1.5x Плавнее",
+        R.string.BalgramAnimSpring to "Пружинная физика (Spring)",
+        R.string.BalgramAnimSpringSub to "Синхронизировано с пружинными переходами exteraGram",
+        R.string.BalgramAnimSmoothScroll to "Плавный скролл списков",
+        R.string.BalgramAnimSmoothScrollSub to "Адаптивный отскок при прокрутке настроек и списков",
+        R.string.BalgramAnimDisableChatBg to "Отключить анимацию фона чата",
+        R.string.BalgramAnimDisableChatBgSub to "Убирает движение обоев и праздничные эффекты для экономии батареи",
+        R.string.BalgramAnimDisableReactions to "Отключить анимации реакций",
+        R.string.BalgramAnimDisableReactionsSub to "Статичные реакции для более высокого FPS на слабых устройствах",
+        R.string.BalgramAnimDisableHeavyPremium to "Отключить тяжёлые премиум-эффекты",
+        R.string.BalgramAnimDisableHeavyPremiumSub to "Отключает частицы, анимацию удаления и цикличные премиум-эмодзи в чате",
+        R.string.BalgramAnimReset to "Сбросить настройки анимаций",
+        R.string.BalgramAnimResetDone to "Настройки анимаций сброшены",
+        R.string.BalgramAnimInfo to "Масштаб длительности применяется к переходам экранов и диалогам, не ломая системные аниматоры.",
+        R.string.BalgramSttCat to "Расшифровка голосовых (STT)",
+        R.string.BalgramSttEnable to "Альтернативная расшифровка голосовых",
+        R.string.BalgramSttEnableSub to "Использовать внешний API вместо Telegram Premium для голосовых и кружков",
+        R.string.BalgramSttProvider to "Провайдер",
+        R.string.BalgramSttProviderGroq to "Groq Whisper (бесплатный API-ключ)",
+        R.string.BalgramSttApiKey to "API-ключ",
+        R.string.BalgramSttApiKeySub to "Хранится локально и отправляется только в Groq. Ключ: console.groq.com",
+        R.string.BalgramSttApiKeyNotSet to "Не задан",
+        R.string.BalgramSttApiKeyDialogHint to "Создайте бесплатный ключ на console.groq.com → API Keys и вставьте его ниже. Ключ хранится только на этом устройстве.",
+        R.string.BalgramSttApiKeySaved to "API-ключ сохранён",
+        R.string.BalgramSttLanguage to "Язык распознавания",
+        R.string.BalgramSttLangAuto to "Авто",
+        R.string.BalgramSttLangRu to "Русский",
+        R.string.BalgramSttLangEn to "English",
+        R.string.BalgramSttHint to "Когда опция включена, нажмите кнопку A→ или выберите «Расшифровать» в меню сообщения. Текст кэшируется локально и не запрашивается повторно при прокрутке.",
+        R.string.BalgramSttTranscribeAction to "Расшифровать",
+        R.string.BalgramSttHideTranscription to "Скрыть расшифровку",
+        R.string.BalgramSttErrorNoKey to "Не указан API-ключ Groq. Добавьте его в balGram → Инструменты → Расшифровка голосовых.",
+        R.string.BalgramSttErrorInvalidKey to "Неверный API-ключ Groq (401/403). Проверьте ключ в разделе «Инструменты».",
+        R.string.BalgramSttErrorRateLimit to "Превышен лимит запросов Groq API (429). Подождите немного и повторите попытку.",
+        R.string.BalgramSttErrorTooLarge to "Аудиофайл превышает лимит Groq (25 МБ).",
+        R.string.BalgramSttErrorFileMissing to "Не удалось найти загруженный аудиофайл.",
+        R.string.BalgramSttErrorEmpty to "В сообщении не распознана речь.",
+        R.string.BalgramSttErrorServer to "Ошибка сервера расшифровки",
+        R.string.BalgramSttErrorNetwork to "Ошибка сети при расшифровке",
+        R.string.BalgramStatsToggle to "Анонимная статистика",
+        R.string.BalgramStatsToggleSub to "Помогает узнать число активных пользователей (DAU/MAU). Без ID, номера, устройства и IP — отправляется раз в день",
+        R.string.BalgramAnimTransitionStyle to "Стиль переходов",
+        R.string.BalgramAnimStyleDefault to "Стандартный (Telegram / exteraGram)",
+        R.string.BalgramAnimStyleIos to "iOS (параллакс + затемнение)",
+        R.string.BalgramAnimStyleFade to "Растворение (Fade)",
+        R.string.BalgramAnimStyleZoom to "Масштабирование (Zoom + Fade)",
+        R.string.BalgramAnimStyleSlideUp to "Выезд снизу (Slide Up)",
+        R.string.BalgramAnimStyleNone to "Без анимации",
+        R.string.BalgramCurveEditorItem to "Кривая анимации (график)",
+        R.string.BalgramCurveEditorItemSub to "Интерактивный редактор кривой и ломаной линии с превью",
+        R.string.BalgramCurveEditorTitle to "Кривая анимации",
+        R.string.BalgramCurvePresetStandard to "Стандартная",
+        R.string.BalgramCurvePresetEaseInOut to "Плавная",
+        R.string.BalgramCurvePresetFastOut to "Резкая",
+        R.string.BalgramCurvePresetOvershoot to "Пружина",
+        R.string.BalgramCurvePresetLinear to "Линейная",
+        R.string.BalgramCurvePresetCustom to "Своя",
+        R.string.BalgramCurveModePolyline to "Ломаная линия",
+        R.string.BalgramCurveModeSmooth to "Сглаженная кривая",
+        R.string.BalgramCurvePreviewTitle to "Превью",
+        R.string.BalgramCurvePreviewPlay to "Проверить",
+        R.string.BalgramCurveAddPoint to "+ Точка",
+        R.string.BalgramCurveRemovePoint to "− Точка",
+        R.string.BalgramCurveReset to "Сбросить",
+        R.string.BalgramCurveEditorHint to "Перетаскивайте точки по графику. Тап по линии добавляет точку, долгое нажатие — удаляет.",
     )
 
     private val EN: Map<Int, String> = mapOf(
@@ -868,5 +946,76 @@ object BalgramStrings {
         R.string.BalgramUpdaterOpenSettings to "Open settings",
         R.string.BalgramToolsExtendedSelection to "Select more than 100 messages",
         R.string.BalgramToolsExtendedSelectionSub to "Removes the 100-message selection limit in chats (delete and forward are sent in batches of 100)",
+        R.string.BalgramAnimCat to "Animations",
+        R.string.BalgramAnimSpeed to "Animation speed",
+        R.string.BalgramAnimSpeed050 to "0.5x Faster",
+        R.string.BalgramAnimSpeed075 to "0.75x",
+        R.string.BalgramAnimSpeed100 to "1.0x Default",
+        R.string.BalgramAnimSpeed125 to "1.25x",
+        R.string.BalgramAnimSpeed150 to "1.5x Smoother",
+        R.string.BalgramAnimSpring to "Spring physics",
+        R.string.BalgramAnimSpringSub to "Synced with exteraGram spring screen transitions",
+        R.string.BalgramAnimSmoothScroll to "Smooth list scrolling",
+        R.string.BalgramAnimSmoothScrollSub to "Adaptive bounce overscroll in balGram settings and lists",
+        R.string.BalgramAnimDisableChatBg to "Disable chat background animation",
+        R.string.BalgramAnimDisableChatBgSub to "Turns off animated wallpaper motion and holiday effects to save battery",
+        R.string.BalgramAnimDisableReactions to "Disable reaction animations",
+        R.string.BalgramAnimDisableReactionsSub to "Static reactions for better FPS on low-end devices",
+        R.string.BalgramAnimDisableHeavyPremium to "Disable heavy premium effects",
+        R.string.BalgramAnimDisableHeavyPremiumSub to "Disables particle effects, delete animation and premium emoji loops in chat",
+        R.string.BalgramAnimReset to "Reset animation settings",
+        R.string.BalgramAnimResetDone to "Animation settings reset",
+        R.string.BalgramAnimInfo to "Speed scaling applies to screen transitions and dialogs without altering global system animators.",
+        R.string.BalgramSttCat to "Voice transcription (STT)",
+        R.string.BalgramSttEnable to "Alternative voice transcription",
+        R.string.BalgramSttEnableSub to "Use external API instead of Telegram Premium for voice and video messages",
+        R.string.BalgramSttProvider to "Provider",
+        R.string.BalgramSttProviderGroq to "Groq Whisper (free API key)",
+        R.string.BalgramSttApiKey to "API key",
+        R.string.BalgramSttApiKeySub to "Stored locally and sent only to Groq. Get a free key at console.groq.com",
+        R.string.BalgramSttApiKeyNotSet to "Not set",
+        R.string.BalgramSttApiKeyDialogHint to "Create a free API key at console.groq.com → API Keys and paste it below. It stays strictly on this device.",
+        R.string.BalgramSttApiKeySaved to "API key saved",
+        R.string.BalgramSttLanguage to "Recognition language",
+        R.string.BalgramSttLangAuto to "Auto",
+        R.string.BalgramSttLangRu to "Русский",
+        R.string.BalgramSttLangEn to "English",
+        R.string.BalgramSttHint to "When enabled, tap the A→ button or choose “Transcribe” in the message menu. Results are cached locally so scrolling never repeats requests.",
+        R.string.BalgramSttTranscribeAction to "Transcribe",
+        R.string.BalgramSttHideTranscription to "Hide transcription",
+        R.string.BalgramSttErrorNoKey to "Groq API key is not set. Add it in balGram → Tools → Voice transcription.",
+        R.string.BalgramSttErrorInvalidKey to "Invalid Groq API key (401/403). Check your key in Tools.",
+        R.string.BalgramSttErrorRateLimit to "Groq API rate limit reached (429). Please wait and try again.",
+        R.string.BalgramSttErrorTooLarge to "Audio file exceeds Groq 25 MB limit.",
+        R.string.BalgramSttErrorFileMissing to "Could not locate downloaded audio file.",
+        R.string.BalgramSttErrorEmpty to "No speech detected in this message.",
+        R.string.BalgramSttErrorServer to "Transcription server error",
+        R.string.BalgramSttErrorNetwork to "Network error during transcription",
+        R.string.BalgramStatsToggle to "Anonymous statistics",
+        R.string.BalgramStatsToggleSub to "Helps count active users (DAU/MAU). No ID, phone number, device info, or IP — sent once a day",
+        R.string.BalgramAnimTransitionStyle to "Transition style",
+        R.string.BalgramAnimStyleDefault to "Standard (Telegram / exteraGram)",
+        R.string.BalgramAnimStyleIos to "iOS (parallax + dim)",
+        R.string.BalgramAnimStyleFade to "Fade",
+        R.string.BalgramAnimStyleZoom to "Zoom + Fade",
+        R.string.BalgramAnimStyleSlideUp to "Slide Up",
+        R.string.BalgramAnimStyleNone to "No animation",
+        R.string.BalgramCurveEditorItem to "Animation curve (graph)",
+        R.string.BalgramCurveEditorItemSub to "Interactive curve and polyline editor with live preview",
+        R.string.BalgramCurveEditorTitle to "Animation curve",
+        R.string.BalgramCurvePresetStandard to "Standard",
+        R.string.BalgramCurvePresetEaseInOut to "Ease In-Out",
+        R.string.BalgramCurvePresetFastOut to "Fast Out",
+        R.string.BalgramCurvePresetOvershoot to "Overshoot",
+        R.string.BalgramCurvePresetLinear to "Linear",
+        R.string.BalgramCurvePresetCustom to "Custom",
+        R.string.BalgramCurveModePolyline to "Polyline",
+        R.string.BalgramCurveModeSmooth to "Smooth curve",
+        R.string.BalgramCurvePreviewTitle to "Preview",
+        R.string.BalgramCurvePreviewPlay to "Play",
+        R.string.BalgramCurveAddPoint to "+ Point",
+        R.string.BalgramCurveRemovePoint to "− Point",
+        R.string.BalgramCurveReset to "Reset",
+        R.string.BalgramCurveEditorHint to "Drag points to shape the timing. Tap near the line to add a point, hold a point to remove it.",
     )
 }

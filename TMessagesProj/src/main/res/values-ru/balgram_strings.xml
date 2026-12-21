@@ -400,4 +400,80 @@
 
     <string name="BalgramToolsExtendedSelection">Выделение более 100 сообщений</string>
     <string name="BalgramToolsExtendedSelectionSub">Снимает ограничение на выбор 100 сообщений в чате (удаление и пересылка идут пачками по 100)</string>
+
+    <string name="BalgramAnimCat">Анимации</string>
+    <string name="BalgramAnimSpeed">Скорость анимаций интерфейса</string>
+    <string name="BalgramAnimSpeed050">0.5x Быстрее</string>
+    <string name="BalgramAnimSpeed075">0.75x</string>
+    <string name="BalgramAnimSpeed100">1.0x По умолчанию</string>
+    <string name="BalgramAnimSpeed125">1.25x</string>
+    <string name="BalgramAnimSpeed150">1.5x Плавнее</string>
+    <string name="BalgramAnimSpring">Пружинная физика (Spring)</string>
+    <string name="BalgramAnimSpringSub">Синхронизировано с пружинными переходами exteraGram</string>
+    <string name="BalgramAnimSmoothScroll">Плавный скролл списков</string>
+    <string name="BalgramAnimSmoothScrollSub">Адаптивный отскок при прокрутке настроек и списков</string>
+    <string name="BalgramAnimDisableChatBg">Отключить анимацию фона чата</string>
+    <string name="BalgramAnimDisableChatBgSub">Убирает движение обоев и праздничные эффекты для экономии батареи</string>
+    <string name="BalgramAnimDisableReactions">Отключить анимации реакций</string>
+    <string name="BalgramAnimDisableReactionsSub">Статичные реакции для более высокого FPS на слабых устройствах</string>
+    <string name="BalgramAnimDisableHeavyPremium">Отключить тяжёлые премиум-эффекты</string>
+    <string name="BalgramAnimDisableHeavyPremiumSub">Отключает частицы, анимацию удаления и цикличные премиум-эмодзи в чате</string>
+    <string name="BalgramAnimReset">Сбросить настройки анимаций</string>
+    <string name="BalgramAnimResetDone">Настройки анимаций сброшены</string>
+    <string name="BalgramAnimInfo">Масштаб длительности применяется к переходам экранов и диалогам, не ломая системные аниматоры.</string>
+
+    <string name="BalgramSttCat">Расшифровка голосовых (STT)</string>
+    <string name="BalgramSttEnable">Альтернативная расшифровка голосовых</string>
+    <string name="BalgramSttEnableSub">Использовать внешний API вместо Telegram Premium для голосовых и кружков</string>
+    <string name="BalgramSttProvider">Провайдер</string>
+    <string name="BalgramSttProviderGroq">Groq Whisper (бесплатный API-ключ)</string>
+    <string name="BalgramSttApiKey">API-ключ</string>
+    <string name="BalgramSttApiKeySub">Хранится локально и отправляется только в Groq. Ключ: console.groq.com</string>
+    <string name="BalgramSttApiKeyNotSet">Не задан</string>
+    <string name="BalgramSttApiKeyDialogHint">Создайте бесплатный ключ на console.groq.com → API Keys и вставьте его ниже. Ключ хранится только на этом устройстве.</string>
+    <string name="BalgramSttApiKeySaved">API-ключ сохранён</string>
+    <string name="BalgramSttLanguage">Язык распознавания</string>
+    <string name="BalgramSttLangAuto">Авто</string>
+    <string name="BalgramSttLangRu">Русский</string>
+    <string name="BalgramSttLangEn">English</string>
+    <string name="BalgramSttHint">Когда опция включена, нажмите кнопку A→ или выберите «Расшифровать» в меню сообщения. Текст кэшируется локально и не запрашивается повторно при прокрутке.</string>
+    <string name="BalgramSttTranscribeAction">Расшифровать</string>
+    <string name="BalgramSttHideTranscription">Скрыть расшифровку</string>
+    <string name="BalgramSttErrorNoKey">Не указан API-ключ Groq. Добавьте его в balGram → Инструменты → Расшифровка голосовых.</string>
+    <string name="BalgramSttErrorInvalidKey">Неверный API-ключ Groq (401/403). Проверьте ключ в разделе «Инструменты».</string>
+    <string name="BalgramSttErrorRateLimit">Превышен лимит запросов Groq API (429). Подождите немного и повторите попытку.</string>
+    <string name="BalgramSttErrorTooLarge">Аудиофайл превышает лимит Groq (25 МБ).</string>
+    <string name="BalgramSttErrorFileMissing">Не удалось найти загруженный аудиофайл.</string>
+    <string name="BalgramSttErrorEmpty">В сообщении не распознана речь.</string>
+    <string name="BalgramSttErrorServer">Ошибка сервера расшифровки</string>
+    <string name="BalgramSttErrorNetwork">Ошибка сети при расшифровке</string>
+
+    <string name="BalgramStatsToggle">Анонимная статистика</string>
+    <string name="BalgramStatsToggleSub">Помогает узнать число активных пользователей (DAU/MAU). Без ID, номера, устройства и IP — отправляется раз в день</string>
+
+    <string name="BalgramAnimTransitionStyle">Стиль переходов</string>
+    <string name="BalgramAnimStyleDefault">Стандартный (Telegram / exteraGram)</string>
+    <string name="BalgramAnimStyleIos">iOS (параллакс + затемнение)</string>
+    <string name="BalgramAnimStyleFade">Растворение (Fade)</string>
+    <string name="BalgramAnimStyleZoom">Масштабирование (Zoom + Fade)</string>
+    <string name="BalgramAnimStyleSlideUp">Выезд снизу (Slide Up)</string>
+    <string name="BalgramAnimStyleNone">Без анимации</string>
+
+    <string name="BalgramCurveEditorItem">Кривая анимации (график)</string>
+    <string name="BalgramCurveEditorItemSub">Интерактивный редактор кривой и ломаной линии с превью</string>
+    <string name="BalgramCurveEditorTitle">Кривая анимации</string>
+    <string name="BalgramCurvePresetStandard">Стандартная</string>
+    <string name="BalgramCurvePresetEaseInOut">Плавная</string>
+    <string name="BalgramCurvePresetFastOut">Резкая</string>
+    <string name="BalgramCurvePresetOvershoot">Пружина</string>
+    <string name="BalgramCurvePresetLinear">Линейная</string>
+    <string name="BalgramCurvePresetCustom">Своя</string>
+    <string name="BalgramCurveModePolyline">Ломаная линия</string>
+    <string name="BalgramCurveModeSmooth">Сглаженная кривая</string>
+    <string name="BalgramCurvePreviewTitle">Превью</string>
+    <string name="BalgramCurvePreviewPlay">Проверить</string>
+    <string name="BalgramCurveAddPoint">+ Точка</string>
+    <string name="BalgramCurveRemovePoint">− Точка</string>
+    <string name="BalgramCurveReset">Сбросить</string>
+    <string name="BalgramCurveEditorHint">Перетаскивайте точки по графику. Тап по линии добавляет точку, долгое нажатие — удаляет.</string>
 </resources>
