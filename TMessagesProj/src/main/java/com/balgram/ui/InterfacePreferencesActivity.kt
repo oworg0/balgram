@@ -1,6 +1,7 @@
 package com.balgram.ui
 
-import android.view.Gravity
+import android.app.Activity
+import android.content.Intent
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -19,10 +20,12 @@ import com.exteragram.messenger.preferences.SwitchGroup
 import com.exteragram.messenger.telegramAiEditor
 import com.exteragram.messenger.telegramAiInstantViewSummaries
 import com.exteragram.messenger.telegramAiSummaries
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
+import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Cells.CheckBoxCell
 import org.telegram.ui.Components.BulletinFactory
@@ -33,7 +36,15 @@ import java.util.ArrayList
 
 class InterfacePreferencesActivity : BasePreferencesActivity() {
 
+    companion object {
+        private const val REQUEST_CODE_PICK_FONT = 7419
+    }
+
     enum class Item {
+        EMERALD_THEME,
+        FONT_MODE,
+        FONT_RESET,
+
         BOTTOM_TABS,
         SETTINGS_LONG_PRESS,
         HIDE_TAB_LABELS,
@@ -202,6 +213,47 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
     override fun getTitle(): String = BalgramStrings.get(R.string.BalgramInterface)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        // Category 0: Theme & Fonts
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramThemeCat)))
+        items.add(
+            uButton(
+                Item.EMERALD_THEME.id,
+                BalgramStrings.get(R.string.BalgramEmeraldTheme),
+                subtext = BalgramStrings.get(R.string.BalgramEmeraldThemeSub),
+                icon = R.drawable.msg_theme,
+            )
+        )
+        items.add(UItem.asShadow(null))
+
+        items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramFontsCat)))
+        val fontMode = BalgramFontManager.getFontMode()
+        val customFontName = BalgramFontManager.getCustomFontName()
+        val fontSubtext = if (fontMode == BalgramFontManager.MODE_CUSTOM && customFontName.isNotEmpty()) {
+            String.format(BalgramStrings.get(R.string.BalgramFontCustomLoaded), customFontName)
+        } else {
+            null
+        }
+        items.add(
+            uButton(
+                Item.FONT_MODE.id,
+                BalgramStrings.get(R.string.BalgramFontMode),
+                subtext = fontSubtext,
+                value = getFontModeLabel(fontMode),
+                icon = R.drawable.msg_edit,
+            )
+        )
+        if (BalgramFontManager.isCustomFontActive()) {
+            items.add(
+                uButton(
+                    Item.FONT_RESET.id,
+                    BalgramStrings.get(R.string.BalgramFontReset),
+                    subtext = BalgramStrings.get(R.string.BalgramFontResetSub),
+                    icon = R.drawable.msg_reset,
+                )
+            )
+        }
+        items.add(UItem.asShadow(null))
+
         // Category 1: Bottom navigation bar
         items.add(UItem.asHeader(BalgramStrings.get(R.string.BalgramUiCatBottomBar)))
         items.add(
@@ -360,6 +412,20 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id <= 0 || item.id > Item.entries.size) return
         when (Item.entries[item.id - 1]) {
+            Item.EMERALD_THEME -> {
+                if (BalgramTheme.applyEmeraldTheme()) {
+                    BulletinFactory.of(this)
+                        .createSimpleBulletin(R.drawable.msg_theme, BalgramStrings.get(R.string.BalgramEmeraldThemeApplied))
+                        .show()
+                    parentLayout?.rebuildAllFragmentViews(false, false)
+                }
+            }
+            Item.FONT_MODE -> showFontModeDialog(item)
+            Item.FONT_RESET -> {
+                BalgramFontManager.resetCustomFont()
+                listView.adapter?.update(true)
+                showRestartForFontDialog()
+            }
             Item.BOTTOM_TABS -> showBottomTabsDialog()
             Item.SETTINGS_LONG_PRESS -> showSettingsLongPressDialog(item)
             Item.HIDE_TAB_LABELS -> {
@@ -615,6 +681,85 @@ class InterfacePreferencesActivity : BasePreferencesActivity() {
             }
         }
         showDialog(builder.create())
+    }
+
+    private fun showFontModeDialog(item: UItem) {
+        val options = arrayOf<CharSequence>(
+            BalgramStrings.get(R.string.BalgramFontDefault),
+            BalgramStrings.get(R.string.BalgramFontSystem),
+            BalgramStrings.get(R.string.BalgramFontCustom),
+        )
+        val currentMode = BalgramFontManager.getFontMode()
+        showListDialog(
+            item,
+            options,
+            BalgramStrings.get(R.string.BalgramFontMode),
+            currentMode,
+        ) { selected ->
+            when (selected) {
+                BalgramFontManager.MODE_TELEGRAM_DEFAULT,
+                BalgramFontManager.MODE_SYSTEM -> {
+                    if (selected != currentMode) {
+                        BalgramFontManager.setMode(selected)
+                        listView.adapter?.update(true)
+                        showRestartForFontDialog()
+                    }
+                }
+                BalgramFontManager.MODE_CUSTOM -> openFontPicker()
+            }
+        }
+    }
+
+    private fun openFontPicker() {
+        val activity = parentActivity ?: return
+        try {
+            activity.startActivityForResult(BalgramFontManager.createOpenFontDocumentIntent(), REQUEST_CODE_PICK_FONT)
+        } catch (_: Throwable) {
+            BulletinFactory.of(this)
+                .createErrorBulletin(BalgramStrings.get(R.string.BalgramFontPickerUnavailable))
+                .show()
+        }
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResultFragment(requestCode, resultCode, data)
+        if (requestCode != REQUEST_CODE_PICK_FONT || resultCode != Activity.RESULT_OK) {
+            return
+        }
+        val uri = data?.data ?: return
+        val ctx = context ?: parentActivity ?: return
+        Utilities.globalQueue.postRunnable {
+            val loadedName = BalgramFontManager.importFontFromUri(ctx, uri)
+            AndroidUtilities.runOnUIThread {
+                if (loadedName != null) {
+                    listView?.adapter?.update(true)
+                    showRestartForFontDialog()
+                } else {
+                    BulletinFactory.of(this@InterfacePreferencesActivity)
+                        .createErrorBulletin(BalgramStrings.get(R.string.BalgramFontInvalid))
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun showRestartForFontDialog() {
+        val ctx = context ?: parentActivity ?: return
+        val builder = AlertDialog.Builder(ctx, resourceProvider).apply {
+            setTitle(BalgramStrings.get(R.string.BalgramFontChangedTitle))
+            setMessage(BalgramStrings.get(R.string.BalgramFontChangedMessage))
+            setPositiveButton(BalgramStrings.get(R.string.BalgramFontRestartNow)) { _, _ ->
+                BalgramFontManager.softRestartActivity(parentActivity)
+            }
+            setNegativeButton(BalgramStrings.get(R.string.BalgramFontLater), null)
+        }
+        showDialog(builder.create())
+    }
+
+    private fun getFontModeLabel(mode: Int): String = when (mode) {
+        BalgramFontManager.MODE_SYSTEM -> BalgramStrings.get(R.string.BalgramFontSystem)
+        BalgramFontManager.MODE_CUSTOM -> BalgramStrings.get(R.string.BalgramFontCustom)
+        else -> BalgramStrings.get(R.string.BalgramFontDefault)
     }
 
     private fun getLongPressLabel(action: Int): String = when (action) {

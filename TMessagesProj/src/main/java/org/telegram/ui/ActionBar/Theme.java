@@ -4211,7 +4211,7 @@ public class Theme {
                 applyingTheme.currentAccentId = applyingTheme.getDefaultAccentId();
             } else if ("Dark".equals(theme)) {
                 applyingTheme = themeDarkBlue;
-                applyingTheme.currentAccentId = 9;
+                applyingTheme.currentAccentId = applyingTheme.getDefaultAccentId();
             } else if (theme != null) {
                 applyingTheme = themesDict.get(theme);
                 if (applyingTheme != null && !themeConfig.contains("lastDayTheme")) {
@@ -4227,7 +4227,7 @@ public class Theme {
                 applyingTheme.currentAccentId = applyingTheme.getDefaultAccentId();
             } else if ("Dark".equals(theme)) {
                 currentNightTheme = themeDarkBlue;
-                themeDarkBlue.currentAccentId = 9;
+                themeDarkBlue.currentAccentId = themeDarkBlue.getDefaultAccentId();
             } else if (theme != null) {
                 ThemeInfo t = themesDict.get(theme);
                 if (t != null) {
@@ -4457,6 +4457,7 @@ public class Theme {
             preferences.edit().remove("overrideThemeWallpaper").remove("selectedBackground2").apply();
         }
 
+        com.balgram.ui.BalgramTheme.ensureDefaultEmeraldTheme(themeConfig, preferences, currentDayTheme, currentNightTheme);
         int switchToTheme = needSwitchToTheme();
         if (switchToTheme == 2) {
             applyingTheme = currentNightTheme;

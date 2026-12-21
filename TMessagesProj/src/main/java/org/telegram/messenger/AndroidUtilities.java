@@ -2527,6 +2527,10 @@ public class AndroidUtilities {
     public static Typeface getTypeface(String assetPath) {
         return typefaceCache.computeIfAbsent(assetPath, path -> {
             try {
+                Typeface custom = com.balgram.ui.BalgramFontManager.getCustomTypeface(path);
+                if (custom != null) {
+                    return custom;
+                }
                 if (!ExteraConfig.getUseSystemFonts()) {
                     return FontUtils.getFontFromAssets(path);
                 }

@@ -352,4 +352,31 @@
     <string name="BalgramToolsPostHiddenBanner">Пост скрыт фильтром • Показать</string>
     <string name="BalgramToolsPostHiddenBannerHint">Поиск выполняется без учёта регистра по тексту и подписи поста.</string>
     <string name="BalgramToolsSettingsHint">Все переключатели в этом разделе по умолчанию выключены.</string>
+
+    <string name="BalgramThemeCat">Тема оформления</string>
+    <string name="BalgramEmeraldTheme">Изумрудная тема balGram</string>
+    <string name="BalgramEmeraldThemeSub">Применить фирменную тему balGram</string>
+    <string name="BalgramEmeraldThemeApplied">Изумрудная тема применена</string>
+
+    <string name="BalgramCrashDialogTitle">balGram неожиданно закрылся</string>
+    <string name="BalgramCrashDialogMessage">Помогите исправить ошибку — отправьте технический отчёт разработчику (личные данные не собираются).</string>
+    <string name="BalgramCrashSendBot">Отправить в @balgrambot</string>
+    <string name="BalgramCrashCopyLog">Скопировать лог</string>
+    <string name="BalgramCrashClose">Закрыть</string>
+    <string name="BalgramCrashCopiedToBot">Отчёт скопирован — вставьте его в @balgrambot</string>
+
+    <string name="BalgramFontsCat">Шрифты</string>
+    <string name="BalgramFontMode">Шрифт</string>
+    <string name="BalgramFontDefault">По умолчанию (Telegram)</string>
+    <string name="BalgramFontSystem">Системный шрифт</string>
+    <string name="BalgramFontCustom">Свой шрифт (.ttf / .otf)</string>
+    <string name="BalgramFontCustomLoaded">Свой: %1$s</string>
+    <string name="BalgramFontReset">Сбросить шрифт</string>
+    <string name="BalgramFontResetSub">Вернуть стандартный шрифт Telegram</string>
+    <string name="BalgramFontInvalid">Не удалось загрузить файл шрифта</string>
+    <string name="BalgramFontPickerUnavailable">Файловый менеджер недоступен</string>
+    <string name="BalgramFontChangedTitle">Перезапустить интерфейс?</string>
+    <string name="BalgramFontChangedMessage">Перезапустите экран, чтобы новый шрифт применился везде.</string>
+    <string name="BalgramFontRestartNow">Перезапустить</string>
+    <string name="BalgramFontLater">Позже</string>
 </resources>

@@ -7489,6 +7489,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         Choreographer60FpsContent.onApplicationStateChanged();
         MessagesController.getInstance(currentAccount).sortDialogs(null);
         showLanguageAlert(false);
+        com.balgram.crash.BalgramCrashHandler.checkAndShowCrashDialog(this);
         Utilities.stageQueue.postRunnable(() -> {
             ApplicationLoader.mainInterfacePausedStageQueue = false;
             ApplicationLoader.mainInterfacePausedStageQueueTime = System.currentTimeMillis();

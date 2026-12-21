@@ -363,4 +363,31 @@
     <string name="BalgramToolsPostHiddenBanner">Post hidden by filter • Show</string>
     <string name="BalgramToolsPostHiddenBannerHint">Filter matches are case-insensitive in post text and media captions.</string>
     <string name="BalgramToolsSettingsHint">All switches in this section are off by default.</string>
+
+    <string name="BalgramThemeCat">Theme</string>
+    <string name="BalgramEmeraldTheme">balGram Emerald Theme</string>
+    <string name="BalgramEmeraldThemeSub">Apply the signature balGram theme</string>
+    <string name="BalgramEmeraldThemeApplied">Emerald theme applied</string>
+
+    <string name="BalgramCrashDialogTitle">balGram closed unexpectedly</string>
+    <string name="BalgramCrashDialogMessage">Help fix this issue by sending the technical report to the developer (no personal data is collected).</string>
+    <string name="BalgramCrashSendBot">Send to @balgrambot</string>
+    <string name="BalgramCrashCopyLog">Copy log</string>
+    <string name="BalgramCrashClose">Close</string>
+    <string name="BalgramCrashCopiedToBot">Report copied — paste it into @balgrambot</string>
+
+    <string name="BalgramFontsCat">Fonts</string>
+    <string name="BalgramFontMode">Font</string>
+    <string name="BalgramFontDefault">Default (Telegram)</string>
+    <string name="BalgramFontSystem">System font</string>
+    <string name="BalgramFontCustom">Custom font (.ttf / .otf)</string>
+    <string name="BalgramFontCustomLoaded">Custom: %1$s</string>
+    <string name="BalgramFontReset">Reset font</string>
+    <string name="BalgramFontResetSub">Restore the default Telegram font</string>
+    <string name="BalgramFontInvalid">Could not load font file</string>
+    <string name="BalgramFontPickerUnavailable">File picker is unavailable</string>
+    <string name="BalgramFontChangedTitle">Restart interface?</string>
+    <string name="BalgramFontChangedMessage">Restart the activity to apply the new font across all screens.</string>
+    <string name="BalgramFontRestartNow">Restart</string>
+    <string name="BalgramFontLater">Later</string>
 </resources>

@@ -185,7 +185,7 @@ internal class BalgramHeaderCell(
     override fun isSameCell(other: Any?): Boolean = other is BalgramHeaderCell
 
     companion object {
-        const val BALGRAM_VERSION_NAME = "1.0.0"
+        const val BALGRAM_VERSION_NAME = "1.0.1"
 
         fun formatBuildVersion(): String {
             val info: PackageInfo? = try {
